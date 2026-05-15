@@ -1,0 +1,325 @@
+/* =====================================================
+   modules.css — Estilos compartidos entre módulos
+   Sistema de Gestión Odontológica IPSTAUCLA
+   ===================================================== */
+
+/* ── Page Header ──────────────────────────────────── */
+.page-header {
+    color: white;
+    padding: 28px 5%;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+}
+.page-header i    { font-size: 2.2rem; opacity: .9; }
+.page-header h1   { margin: 0; font-size: 1.8rem; font-weight: 700; }
+.page-header p    { margin: 0; opacity: .8; font-size: .9rem; }
+
+/* Color variants — aplicar al .page-header directamente */
+.ph-blue   { background: linear-gradient(135deg, #0369a1, #0284c7); }
+.ph-purple { background: linear-gradient(135deg, #5b21b6, #7c3aed); }
+.ph-amber  { background: linear-gradient(135deg, #b45309, #f59e0b); }
+.ph-green  { background: linear-gradient(135deg, #065f46, #10b981); }
+.ph-pink   { background: linear-gradient(135deg, #9d174d, #ec4899); }
+.ph-navy   { background: linear-gradient(135deg, #0f4c81, #1a73e8); }
+.ph-indigo { background: linear-gradient(135deg, #1e1b4b, #4c1d95); }
+.ph-dark-indigo { background: linear-gradient(135deg, #4c1d95, #8b5cf6); }
+.ph-dark-blue   { background: linear-gradient(135deg, #1e3a5f, #2563eb); }
+
+/* ── Two-column layout ────────────────────────────── */
+.content-grid {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 24px;
+    padding: 24px 5%;
+}
+.content-grid-wide { grid-template-columns: 420px 1fr; }
+
+@media (max-width: 900px) {
+    .content-grid, .content-grid-wide { grid-template-columns: 1fr; }
+}
+
+/* ── Form Card (panel lateral izquierdo) ──────────── */
+.form-card {
+    background: white;
+    border-radius: 14px;
+    box-shadow: var(--shadow-md);
+    padding: 28px;
+    position: sticky;
+    top: 80px;
+    height: fit-content;
+}
+.form-card h2 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--dark);
+    border-bottom: 2px solid #e0f2fe;
+    padding-bottom: 12px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.form-card label {
+    font-size: .78rem;
+    font-weight: 600;
+    color: var(--secondary);
+    display: block;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+}
+.form-card input,
+.form-card select,
+.form-card textarea {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 8px;
+    font-family: 'Outfit', sans-serif;
+    font-size: .95rem;
+    color: var(--dark);
+    background: #f8fafc;
+    transition: var(--transition);
+    outline: none;
+    margin-bottom: 12px;
+    display: block;
+    resize: vertical;
+}
+.form-card input:focus,
+.form-card select:focus,
+.form-card textarea:focus {
+    border-color: var(--primary);
+    background: white;
+    box-shadow: 0 0 0 3px rgba(2,132,199,.1);
+}
+
+/* ── Botones de formulario ────────────────────────── */
+.btn-submit {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 4px;
+}
+.btn-submit:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(2,132,199,.35);
+}
+.btn-cancel-form {
+    width: 100%;
+    padding: 10px;
+    background: #f1f5f9;
+    color: var(--secondary);
+    border: none;
+    border-radius: 8px;
+    font-family: 'Outfit', sans-serif;
+    font-size: .9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--transition);
+    margin-top: 8px;
+    display: none;
+}
+.btn-cancel-form:hover { background: #e2e8f0; }
+
+/* ── Table Card ───────────────────────────────────── */
+.table-card {
+    background: white;
+    border-radius: 14px;
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+}
+.table-toolbar {
+    padding: 18px 24px;
+    border-bottom: 1px solid #f1f5f9;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+.table-toolbar h2 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--dark);
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.table-toolbar .counter {
+    font-size: .82rem;
+    color: var(--secondary);
+}
+
+/* ── Módule Tables ────────────────────────────────── */
+.mod-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+.mod-table thead { background: #f8fafc; }
+.mod-table thead th {
+    padding: 11px 16px;
+    text-align: left;
+    font-size: .75rem;
+    font-weight: 700;
+    color: var(--secondary);
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    border-bottom: 1px solid #e2e8f0;
+}
+.mod-table tbody td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: .88rem;
+    vertical-align: middle;
+}
+.mod-table tbody tr:last-child td { border-bottom: none; }
+.mod-table tbody tr:hover { background: #f8fafc; }
+
+/* ── Buscador ─────────────────────────────────────── */
+.search-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 8px 14px;
+    flex: 1;
+    max-width: 280px;
+}
+.search-box i    { color: var(--secondary); font-size: .9rem; }
+.search-box input {
+    border: none;
+    background: none;
+    outline: none;
+    font-family: 'Outfit', sans-serif;
+    font-size: .9rem;
+    width: 100%;
+}
+
+/* ── Action Buttons ───────────────────────────────── */
+.action-btns { display: flex; gap: 6px; }
+
+.btn-action {
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: .85rem;
+    transition: var(--transition);
+}
+.btn-edit { background: #dbeafe; color: #1d4ed8; }
+.btn-edit:hover { background: #1d4ed8; color: white; }
+
+.btn-del { background: #fee2e2; color: #dc2626; }
+.btn-del:hover { background: #dc2626; color: white; }
+
+.btn-success { background: #d1fae5; color: #065f46; }
+.btn-success:hover { background: #10b981; color: white; }
+
+/* ── Badges / Pills ───────────────────────────────── */
+.badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: .75rem;
+    font-weight: 600;
+}
+.badge-blue    { background: #dbeafe; color: #1e40af; }
+.badge-green   { background: #d1fae5; color: #065f46; }
+.badge-amber   { background: #fef3c7; color: #92400e; }
+.badge-red     { background: #fee2e2; color: #991b1b; }
+.badge-purple  { background: #ede9fe; color: #4c1d95; }
+.badge-pink    { background: #fce7f3; color: #9d174d; }
+.badge-gray    { background: #f1f5f9; color: #475569; }
+
+/* Estado activo / inactivo */
+.badge-active   { background: #d1fae5; color: #065f46; }
+.badge-inactive { background: #fee2e2; color: #991b1b; }
+
+/* ── Price tag ────────────────────────────────────── */
+.price-tag {
+    font-weight: 800;
+    color: #059669;
+    font-size: 1rem;
+}
+
+/* ── Code / monospace badge ───────────────────────── */
+.code-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: .8rem;
+    font-weight: 700;
+    background: #fef3c7;
+    color: #92400e;
+    font-family: monospace;
+}
+
+/* ── Empty state ──────────────────────────────────── */
+.empty-state {
+    text-align: center;
+    padding: 50px 20px;
+    color: var(--secondary);
+}
+.empty-state i {
+    font-size: 2.8rem;
+    opacity: .25;
+    margin-bottom: 12px;
+    display: block;
+}
+
+/* ── General info card (dentro de main-area, etc.) ── */
+.mod-card {
+    background: white;
+    border-radius: 14px;
+    box-shadow: var(--shadow-md);
+    padding: 24px;
+}
+.mod-card h2 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--dark);
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 10px;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* ── Content area (full-width pages like presupuestos) */
+.content-area {
+    padding: 24px 5%;
+    max-width: 1400px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+/* ── Scrollable table wrapper ─────────────────────── */
+.table-scroll { overflow-x: auto; }
+
+/* ── Print: hide navigation ──────────────────────── */
+@media print {
+    .navbar, .page-header, .no-print { display: none !important; }
+    .table-card, .mod-card { box-shadow: none; }
+}

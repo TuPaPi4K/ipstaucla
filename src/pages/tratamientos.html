@@ -1,0 +1,192 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tratamientos - IPSTAUCLA</title>
+    <meta name="description" content="Catálogo y gestión de tratamientos odontológicos IPSTAUCLA">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/modules.css">
+</head>
+<body>
+    <nav class="navbar">
+        <h1 style="cursor:pointer" onclick="window.location.href='../../index.html'">
+            IPSTAUCLA <i class="fa-solid fa-tooth"></i> <span style="color:#ec4899">&#127866;</span>
+        </h1>
+        <ul>
+            <li><a href="../../index.html"><i class="fa-solid fa-house"></i> Inicio</a></li>
+            <li>
+                <button class="nav-group-btn">
+                    <i class="fa-solid fa-database"></i> Maestros
+                    <i class="fa-solid fa-chevron-down arrow"></i>
+                </button>
+                <div class="nav-dropdown">
+                    <a href="./pacientes.html"><i class="fa-solid fa-hospital-user"></i> Pacientes</a>
+                    <a href="./odontologos.html"><i class="fa-solid fa-user-doctor"></i> Odontologos</a>
+                    <a href="./horarios.html"><i class="fa-regular fa-calendar-days"></i> Horarios</a>
+                    <a href="./tratamientos.html"><i class="fa-solid fa-tooth"></i> Tratamientos</a>
+                </div>
+            </li>
+            <li>
+                <button class="nav-group-btn">
+                    <i class="fa-solid fa-stethoscope"></i> Operaciones
+                    <i class="fa-solid fa-chevron-down arrow"></i>
+                </button>
+                <div class="nav-dropdown">
+                    <a href="./citas.html"><i class="fa-regular fa-calendar-check"></i> Citas</a>
+                    <a href="./presupuestos.html"><i class="fa-solid fa-file-invoice-dollar"></i> Presupuestos</a>
+                    <a href="./historias.html"><i class="fa-solid fa-notes-medical"></i> Historias Medicas</a>
+                    <a href="./seguimiento.html"><i class="fa-solid fa-teeth-open"></i> Seguimiento Clinico</a>
+                </div>
+            </li>
+            <li>
+                <button class="nav-group-btn">
+                    <i class="fa-solid fa-gear"></i> Sistema
+                    <i class="fa-solid fa-chevron-down arrow"></i>
+                </button>
+                <div class="nav-dropdown">
+                    <a href="./roles.html"><i class="fa-solid fa-user-shield"></i> Roles y Usuarios</a>
+                    <a href="./reportes.html"><i class="fa-solid fa-chart-pie"></i> Reportes</a>
+                </div>
+            </li>
+        </ul>
+    </nav>
+
+    <div class="page-header ph-amber">
+        <i class="fa-solid fa-tooth"></i>
+        <div>
+            <h1>Catálogo de Tratamientos</h1>
+            <p>Incluir, Consultar, Modificar y Eliminar servicios odontológicos y sus precios</p>
+        </div>
+    </div>
+
+    <div class="content-grid">
+        <div class="form-card">
+            <h2 id="form-title"><i class="fa-solid fa-plus-circle"></i> Nuevo Tratamiento</h2>
+            <form id="form-tratamiento">
+                <label>Código *</label>
+                <input type="text" id="codigo" placeholder="Ej: LIM01, ORT02" required>
+                <label>Nombre del Servicio *</label>
+                <input type="text" id="nombre" placeholder="Nombre del tratamiento" required>
+                <label>Descripción</label>
+                <textarea id="descripcion" placeholder="Descripción breve del servicio..." rows="3"></textarea>
+                <label>Precio (USD $) *</label>
+                <input type="number" id="precio" placeholder="0.00" step="0.01" min="0" required>
+                <button type="submit" class="btn-submit" id="btn-submit">
+                    <i class="fa-solid fa-floppy-disk"></i> Guardar Tratamiento
+                </button>
+                <button type="button" class="btn-cancel-form" id="btn-cancel" onclick="resetearFormulario()" style="display:none;">
+                    <i class="fa-solid fa-xmark"></i> Cancelar Edición
+                </button>
+            </form>
+        </div>
+
+        <div class="table-card">
+            <div class="table-toolbar">
+                <h2>Catálogo de Servicios</h2>
+                <span id="total-tratamientos" style="font-size:0.85rem; color:var(--secondary);"></span>
+            </div>
+            <div class="table-scroll">
+                <table class="mod-table">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Nombre del Servicio</th>
+                            <th>Descripción</th>
+                            <th>Precio</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-body">
+                        <tr><td colspan="5" style="text-align:center;padding:40px;color:#94a3b8;">Cargando datos...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API = '../../api/auth/tratamientos.php';
+        let editingId = null;
+
+        async function cargar() {
+            const res = await fetch(API);
+            const data = await res.json();
+            const body = document.getElementById('tabla-body');
+            const counter = document.getElementById('total-tratamientos');
+            if (counter && Array.isArray(data)) counter.textContent = `${data.length} servicio(s) activos`;
+            if (!data || data.length === 0) {
+                body.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:40px;color:#94a3b8;">No hay tratamientos registrados todavía.</td></tr>';
+                return;
+            }
+            body.innerHTML = data.map(t => `
+                <tr>
+                    <td><span class="code-badge">${t.codigo}</span></td>
+                    <td><strong>${t.nombre}</strong></td>
+                    <td style="color:var(--secondary); font-size:0.85rem;">${t.descripcion || '—'}</td>
+                    <td><span class="price-tag">$${parseFloat(t.precio).toFixed(2)}</span></td>
+                    <td><div class="action-btns">
+                            <button class="btn-action btn-edit" title="Editar" onclick="prepararEdicion(${t.id_tratamiento || t.idTratamiento}, '${t.codigo}', '${(t.nombre||'').replace(/'/g,"\\'")}'  , '${(t.descripcion||'').replace(/'/g,"\\'").replace(/\n/g,' ')}', ${t.precio})">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                            <button class="btn-action btn-del" title="Eliminar" onclick="eliminar(${t.id_tratamiento || t.idTratamiento})">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div></td>
+                </tr>
+            `).join('');
+        }
+
+        function prepararEdicion(id, codigo, nombre, desc, precio) {
+            editingId = id;
+            document.getElementById('codigo').value = codigo;
+            document.getElementById('codigo').readOnly = true;
+            document.getElementById('codigo').style.background = '#f1f5f9';
+            document.getElementById('nombre').value = nombre;
+            document.getElementById('descripcion').value = desc === 'null' ? '' : desc;
+            document.getElementById('precio').value = precio;
+            document.getElementById('form-title').innerHTML = '<i class="fa-solid fa-pen-to-square" style="color:#f59e0b;"></i> Editar Tratamiento';
+            const btn = document.getElementById('btn-submit');
+            btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Guardar Cambios';
+            document.getElementById('btn-cancel').style.display = 'block';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function resetearFormulario() {
+            editingId = null;
+            document.getElementById('form-tratamiento').reset();
+            document.getElementById('codigo').readOnly = false;
+            document.getElementById('codigo').style.background = '';
+            document.getElementById('form-title').innerHTML = '<i class="fa-solid fa-plus-circle"></i> Nuevo Tratamiento';
+            document.getElementById('btn-submit').innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Guardar Tratamiento';
+            document.getElementById('btn-cancel').style.display = 'none';
+        }
+
+        async function eliminar(id) {
+            if (!confirm('¿Eliminar este tratamiento del catálogo?')) return;
+            await fetch(`${API}?id=${id}`, { method: 'DELETE' });
+            cargar();
+        }
+
+        document.getElementById('form-tratamiento').onsubmit = async (e) => {
+            e.preventDefault();
+            const payload = {
+                codigo: document.getElementById('codigo').value,
+                nombre: document.getElementById('nombre').value,
+                descripcion: document.getElementById('descripcion').value,
+                precio: document.getElementById('precio').value
+            };
+            if (editingId) {
+                await fetch(`${API}?id=${editingId}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+            } else {
+                await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+            }
+            resetearFormulario();
+            cargar();
+        };
+
+        cargar();
+    </script>
+</body>
+</html>

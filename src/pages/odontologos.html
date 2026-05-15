@@ -1,0 +1,152 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Odontólogos - IPSTAUCLA</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/modules.css">
+</head>
+<body>
+    <nav class="navbar">
+        <h1 style="cursor:pointer" onclick="window.location.href='../../index.html'">
+            IPSTAUCLA <i class="fa-solid fa-tooth"></i> <span style="color:#ec4899">&#127866;</span>
+        </h1>
+        <ul>
+            <li><a href="../../index.html"><i class="fa-solid fa-house"></i> Inicio</a></li>
+            <li>
+                <button class="nav-group-btn">
+                    <i class="fa-solid fa-database"></i> Maestros
+                    <i class="fa-solid fa-chevron-down arrow"></i>
+                </button>
+                <div class="nav-dropdown">
+                    <a href="./pacientes.html"><i class="fa-solid fa-hospital-user"></i> Pacientes</a>
+                    <a href="./odontologos.html"><i class="fa-solid fa-user-doctor"></i> Odontologos</a>
+                    <a href="./horarios.html"><i class="fa-regular fa-calendar-days"></i> Horarios</a>
+                    <a href="./tratamientos.html"><i class="fa-solid fa-tooth"></i> Tratamientos</a>
+                </div>
+            </li>
+            <li>
+                <button class="nav-group-btn">
+                    <i class="fa-solid fa-stethoscope"></i> Operaciones
+                    <i class="fa-solid fa-chevron-down arrow"></i>
+                </button>
+                <div class="nav-dropdown">
+                    <a href="./citas.html"><i class="fa-regular fa-calendar-check"></i> Citas</a>
+                    <a href="./presupuestos.html"><i class="fa-solid fa-file-invoice-dollar"></i> Presupuestos</a>
+                    <a href="./historias.html"><i class="fa-solid fa-notes-medical"></i> Historias Medicas</a>
+                    <a href="./seguimiento.html"><i class="fa-solid fa-teeth-open"></i> Seguimiento Clinico</a>
+                </div>
+            </li>
+            <li>
+                <button class="nav-group-btn">
+                    <i class="fa-solid fa-gear"></i> Sistema
+                    <i class="fa-solid fa-chevron-down arrow"></i>
+                </button>
+                <div class="nav-dropdown">
+                    <a href="./roles.html"><i class="fa-solid fa-user-shield"></i> Roles y Usuarios</a>
+                    <a href="./reportes.html"><i class="fa-solid fa-chart-pie"></i> Reportes</a>
+                </div>
+            </li>
+        </ul>
+    </nav>
+
+    <div class="page-header ph-blue">
+        <i class="fa-solid fa-user-doctor"></i>
+        <div><h1>Gestión de Odontólogos</h1><p>Incluir, Consultar, Modificar y Eliminar especialistas</p></div>
+    </div>
+
+    <div class="content-grid content-grid-wide">
+        <div class="form-card">
+            <h2 id="form-title"><i class="fa-solid fa-user-plus" style="color:var(--primary)"></i> Nuevo Odontólogo</h2>
+            <form id="form-odon">
+                <label>Cédula *</label><input type="text" id="cedula" placeholder="12345678" required>
+                <label>Nombre *</label><input type="text" id="nombre" placeholder="Nombre completo" required>
+                <label>Especialidad *</label>
+                <select id="especialidad" required>
+                    <option value="">Seleccione...</option>
+                    <option>Odontología General</option><option>Ortodoncia</option><option>Endodoncia</option>
+                    <option>Periodoncia</option><option>Cirugía Oral</option><option>Odontopediatría</option>
+                    <option>Implantología</option><option>Estética Dental</option>
+                </select>
+                <label>Teléfono</label><input type="text" id="telefono" placeholder="0414-1234567">
+                <label>Email</label><input type="email" id="email" placeholder="correo@ejemplo.com">
+                <button type="submit" class="btn-submit" id="btn-submit"><i class="fa-solid fa-floppy-disk"></i> Guardar</button>
+                <button type="button" class="btn-cancel-form" id="btn-cancel" onclick="resetForm()"><i class="fa-solid fa-xmark"></i> Cancelar</button>
+            </form>
+        </div>
+
+        <div class="table-card">
+            <div class="table-toolbar">
+                <h2><i class="fa-solid fa-stethoscope" style="color:var(--primary)"></i> Personal Registrado</h2>
+                <span class="counter" id="cnt"></span>
+            </div>
+            <div class="table-scroll">
+                <table class="mod-table">
+                    <thead><tr><th>Cédula</th><th>Nombre</th><th>Especialidad</th><th>Teléfono</th><th>Email</th><th>Acciones</th></tr></thead>
+                    <tbody id="tabla-body"><tr><td colspan="6" class="empty-state">Cargando...</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API='../../api/auth/odontologos.php';
+        let todos=[],editId=null;
+        const CLR={'Odontología General':'badge-blue','Ortodoncia':'badge-purple','Endodoncia':'badge-amber','Periodoncia':'badge-green','Cirugía Oral':'badge-red','Odontopediatría':'badge-pink','Implantología':'badge-gray','Estética Dental':'badge-blue'};
+
+        async function cargar(){
+            const r=await fetch(API); todos=await r.json();
+            document.getElementById('cnt').textContent=`${todos.length} odontólogo(s)`;
+            const body=document.getElementById('tabla-body');
+            if(!todos.length){body.innerHTML='<tr><td colspan="6" class="empty-state">Sin registros.</td></tr>';return;}
+            body.innerHTML=todos.map(o=>{
+                const id=o.id_odontologo||o.idOdontologo;
+                return `<tr><td><strong>${o.cedula}</strong></td><td>${o.nombre}</td>
+                    <td><span class="badge ${CLR[o.especialidad]||'badge-gray'}">${o.especialidad}</span></td>
+                    <td>${o.telefono||'—'}</td><td style="font-size:.82rem">${o.email||'—'}</td>
+                    <td><div class="action-btns">
+                        <button class="btn-action btn-edit" onclick="editar(${id})"><i class="fa-solid fa-pen"></i></button>
+                        <button class="btn-action btn-del" onclick="eliminar(${id})"><i class="fa-solid fa-trash"></i></button>
+                    </div></td></tr>`;
+            }).join('');
+        }
+
+        function resetForm(){
+            editId=null; document.getElementById('form-odon').reset();
+            document.getElementById('form-title').innerHTML='<i class="fa-solid fa-user-plus" style="color:var(--primary)"></i> Nuevo Odontólogo';
+            document.getElementById('btn-submit').innerHTML='<i class="fa-solid fa-floppy-disk"></i> Guardar';
+            document.getElementById('btn-submit').style.background='';
+            document.getElementById('btn-cancel').style.display='none';
+        }
+
+        function editar(id){
+            const o=todos.find(x=>(x.id_odontologo||x.idOdontologo)==id); if(!o)return; editId=id;
+            ['cedula','nombre','especialidad','telefono','email'].forEach(f=>document.getElementById(f).value=o[f]||'');
+            document.getElementById('form-title').innerHTML='<i class="fa-solid fa-pen-to-square" style="color:#f59e0b"></i> Editar Odontólogo';
+            document.getElementById('btn-submit').innerHTML='<i class="fa-solid fa-rotate"></i> Actualizar';
+            document.getElementById('btn-submit').style.background='linear-gradient(135deg,#f59e0b,#d97706)';
+            document.getElementById('btn-cancel').style.display='block';
+            window.scrollTo({top:0,behavior:'smooth'});
+        }
+
+        async function eliminar(id){
+            if(!confirm('¿Eliminar?'))return;
+            await fetch(`${API}?id=${id}`,{method:'DELETE'}); cargar();
+        }
+
+        document.getElementById('form-odon').onsubmit=async e=>{
+            e.preventDefault();
+            const p={cedula:document.getElementById('cedula').value,nombre:document.getElementById('nombre').value,
+                especialidad:document.getElementById('especialidad').value,telefono:document.getElementById('telefono').value,
+                email:document.getElementById('email').value};
+            if(editId)p.id=editId;
+            const r=await fetch(API,{method:editId?'PUT':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)});
+            const d=await r.json(); if(d.error)return alert(d.error);
+            resetForm(); cargar();
+        };
+        cargar();
+    </script>
+</body>
+</html>

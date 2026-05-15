@@ -1,0 +1,303 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roles y Usuarios - IPSTAUCLA</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/modules.css">
+    <style>
+        .page-header{background:linear-gradient(135deg,#1e1b4b,#4c1d95);color:white;padding:28px 5%;display:flex;align-items:center;gap:16px}
+        .page-header i{font-size:2.2rem;opacity:.9}
+        .page-header h1{margin:0;font-size:1.8rem;font-weight:700}
+        .page-header p{margin:0;opacity:.8;font-size:.9rem}
+        .dual-area{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:24px 5%}
+        @media(max-width:900px){.dual-area{grid-template-columns:1fr}}
+        .card{background:white;border-radius:14px;box-shadow:0 4px 12px rgba(0,0,0,.08);overflow:hidden}
+        .card-header{padding:20px 24px;border-bottom:2px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between;gap:12px}
+        .card-header h2{margin:0;font-size:1rem;font-weight:700;color:#0f172a;display:flex;align-items:center;gap:8px}
+        .card-body{padding:22px 24px}
+        label{font-size:.76rem;font-weight:700;color:#64748b;display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:.4px}
+        input[type="text"],input[type="password"],select{width:100%;padding:10px 14px;border:1.5px solid #e2e8f0;border-radius:8px;font-family:'Outfit',sans-serif;font-size:.92rem;color:#0f172a;background:#f8fafc;outline:none;margin-bottom:12px;transition:all .2s;display:block}
+        input:focus,select:focus{border-color:#7c3aed;box-shadow:0 0 0 3px rgba(124,58,237,.1);background:white}
+        .btn-save{width:100%;padding:11px;border:none;border-radius:8px;font-family:'Outfit',sans-serif;font-size:.92rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:all .2s;margin-top:4px}
+        .btn-save-rol{background:linear-gradient(135deg,#7c3aed,#4c1d95);color:white}
+        .btn-save-rol:hover{box-shadow:0 6px 16px rgba(124,58,237,.4);transform:translateY(-1px)}
+        .btn-save-usr{background:linear-gradient(135deg,#2563eb,#1e40af);color:white}
+        .btn-save-usr:hover{box-shadow:0 6px 16px rgba(37,99,235,.4);transform:translateY(-1px)}
+        .btn-cancel2{width:100%;padding:9px;background:#f1f5f9;color:#64748b;border:none;border-radius:8px;font-family:'Outfit',sans-serif;font-size:.85rem;cursor:pointer;margin-top:8px;display:none}
+        .btn-cancel2:hover{background:#e2e8f0}
+        /* Tabla */
+        table{width:100%;border-collapse:collapse}
+        thead{background:#f8fafc}
+        thead th{padding:10px 14px;text-align:left;font-size:.73rem;font-weight:700;color:#64748b;text-transform:uppercase;border-bottom:1px solid #e2e8f0}
+        tbody td{padding:11px 14px;border-bottom:1px solid #f1f5f9;font-size:.87rem;vertical-align:middle}
+        tbody tr:last-child td{border-bottom:none}
+        tbody tr:hover{background:#faf5ff}
+        .rol-badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.73rem;font-weight:700;background:#ede9fe;color:#4c1d95}
+        .estado-on{display:inline-flex;align-items:center;gap:5px;background:#d1fae5;color:#065f46;padding:3px 10px;border-radius:20px;font-size:.73rem;font-weight:700}
+        .estado-off{display:inline-flex;align-items:center;gap:5px;background:#fee2e2;color:#991b1b;padding:3px 10px;border-radius:20px;font-size:.73rem;font-weight:700}
+        .act-btn{width:28px;height:28px;border:none;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:.78rem;transition:all .2s;margin:0 2px}
+        .act-edit{background:#dbeafe;color:#1d4ed8}.act-edit:hover{background:#1d4ed8;color:white}
+        .act-del{background:#fee2e2;color:#dc2626}.act-del:hover{background:#dc2626;color:white}
+        .empty{text-align:center;padding:30px;color:#94a3b8;font-size:.88rem}
+        .section-divider{padding:0 5% 4px;font-size:.8rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.5px;display:flex;align-items:center;gap:10px}
+        .section-divider::after{content:'';flex:1;border-top:1px solid #e2e8f0}
+        .hint{font-size:.78rem;color:#94a3b8;margin-top:-8px;margin-bottom:12px;display:block}
+    </style>
+</head>
+<body>
+<nav class="navbar">
+        <h1 style="cursor:pointer" onclick="window.location.href='../../index.html'">
+            IPSTAUCLA <i class="fa-solid fa-tooth"></i> <span style="color:#ec4899">&#127866;</span>
+        </h1>
+        <ul>
+            <li><a href="../../index.html"><i class="fa-solid fa-house"></i> Inicio</a></li>
+            <li>
+                <button class="nav-group-btn">
+                    <i class="fa-solid fa-database"></i> Maestros
+                    <i class="fa-solid fa-chevron-down arrow"></i>
+                </button>
+                <div class="nav-dropdown">
+                    <a href="./pacientes.html"><i class="fa-solid fa-hospital-user"></i> Pacientes</a>
+                    <a href="./odontologos.html"><i class="fa-solid fa-user-doctor"></i> Odontologos</a>
+                    <a href="./horarios.html"><i class="fa-regular fa-calendar-days"></i> Horarios</a>
+                    <a href="./tratamientos.html"><i class="fa-solid fa-tooth"></i> Tratamientos</a>
+                </div>
+            </li>
+            <li>
+                <button class="nav-group-btn">
+                    <i class="fa-solid fa-stethoscope"></i> Operaciones
+                    <i class="fa-solid fa-chevron-down arrow"></i>
+                </button>
+                <div class="nav-dropdown">
+                    <a href="./citas.html"><i class="fa-regular fa-calendar-check"></i> Citas</a>
+                    <a href="./presupuestos.html"><i class="fa-solid fa-file-invoice-dollar"></i> Presupuestos</a>
+                    <a href="./historias.html"><i class="fa-solid fa-notes-medical"></i> Historias Medicas</a>
+                    <a href="./seguimiento.html"><i class="fa-solid fa-teeth-open"></i> Seguimiento Clinico</a>
+                </div>
+            </li>
+            <li>
+                <button class="nav-group-btn">
+                    <i class="fa-solid fa-gear"></i> Sistema
+                    <i class="fa-solid fa-chevron-down arrow"></i>
+                </button>
+                <div class="nav-dropdown">
+                    <a href="./roles.html"><i class="fa-solid fa-user-shield"></i> Roles y Usuarios</a>
+                    <a href="./reportes.html"><i class="fa-solid fa-chart-pie"></i> Reportes</a>
+                </div>
+            </li>
+        </ul>
+    </nav>
+
+<div class="page-header">
+    <i class="fa-solid fa-user-shield"></i>
+    <div>
+        <h1>Roles y Usuarios del Sistema</h1>
+        <p>Administre los perfiles de acceso y las cuentas de usuario del sistema</p>
+    </div>
+</div>
+
+<!-- Sección Roles + Usuarios (formularios) -->
+<div class="dual-area">
+
+    <!-- ROLES -->
+    <div>
+        <div class="card">
+            <div class="card-header">
+                <h2><i class="fa-solid fa-shield-halved" style="color:#7c3aed"></i> Gestión de Roles</h2>
+            </div>
+            <div class="card-body">
+                <p id="rol-form-title" style="font-size:.82rem;font-weight:700;color:#7c3aed;margin-bottom:10px;display:flex;align-items:center;gap:6px"><i class="fa-solid fa-plus-circle"></i> Nuevo Rol</p>
+                <label>Nombre del Rol *</label>
+                <input type="text" id="rol-nombre" placeholder="Ej: Administrador, Recepcionista, Doctor">
+                <button class="btn-save btn-save-rol" onclick="guardarRol()">
+                    <i class="fa-solid fa-floppy-disk"></i> Guardar Rol
+                </button>
+                <button class="btn-cancel2" id="btn-cancel-rol" onclick="resetRol()">
+                    <i class="fa-solid fa-xmark"></i> Cancelar
+                </button>
+
+                <div style="margin-top:20px;border-top:1px solid #f1f5f9;padding-top:16px">
+                    <table>
+                        <thead><tr><th>#</th><th>Nombre del Rol</th><th>Acciones</th></tr></thead>
+                        <tbody id="tabla-roles"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- USUARIOS -->
+    <div>
+        <div class="card">
+            <div class="card-header">
+                <h2><i class="fa-solid fa-users-gear" style="color:#2563eb"></i> Gestión de Usuarios</h2>
+            </div>
+            <div class="card-body">
+                <p id="usr-form-title" style="font-size:.82rem;font-weight:700;color:#2563eb;margin-bottom:10px;display:flex;align-items:center;gap:6px"><i class="fa-solid fa-plus-circle"></i> Nuevo Usuario</p>
+                <label>Nombre de Usuario *</label>
+                <input type="text" id="usr-nombre" placeholder="Nombre con el que inicia sesión">
+                <label>Contraseña *</label>
+                <input type="password" id="usr-pass" placeholder="Contraseña (dejar vacío para no cambiar en edición)">
+                <span class="hint" id="pass-hint" style="display:none">Si deja la contraseña en blanco, se conservará la actual.</span>
+                <label>Rol Asignado *</label>
+                <select id="usr-rol">
+                    <option value="">Seleccione un rol...</option>
+                </select>
+                <button class="btn-save btn-save-usr" onclick="guardarUsuario()">
+                    <i class="fa-solid fa-floppy-disk"></i> Guardar Usuario
+                </button>
+                <button class="btn-cancel2" id="btn-cancel-usr" onclick="resetUsr()">
+                    <i class="fa-solid fa-xmark"></i> Cancelar
+                </button>
+
+                <div style="margin-top:20px;border-top:1px solid #f1f5f9;padding-top:16px">
+                    <table>
+                        <thead><tr><th>Usuario</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr></thead>
+                        <tbody id="tabla-usuarios"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const API_ROL = '../../api/auth/roles.php';
+const API_USR = '../../api/auth/usuarios.php';
+let editingRolId = null;
+let editingUsrId = null;
+let rolesData = [];
+
+async function cargar() {
+    const [resR, resU] = await Promise.all([fetch(API_ROL), fetch(API_USR)]);
+    rolesData = await resR.json();
+    const usuarios = await resU.json();
+
+    // Roles dropdown para usuarios
+    const selRol = document.getElementById('usr-rol');
+    selRol.innerHTML = '<option value="">Seleccione un rol...</option>' +
+        rolesData.map(r => `<option value="${r.idRol}">${r.nombre}</option>`).join('');
+
+    // Tabla de roles
+    const tabR = document.getElementById('tabla-roles');
+    if(!rolesData.length) {
+        tabR.innerHTML = '<tr><td colspan="3" class="empty">No hay roles creados.</td></tr>';
+    } else {
+        tabR.innerHTML = rolesData.map(r => `
+            <tr>
+                <td><span style="font-weight:700;color:#7c3aed">#${r.idRol}</span></td>
+                <td><span class="rol-badge">${r.nombre}</span></td>
+                <td>
+                    <button class="act-btn act-edit" onclick="editRol(${r.idRol},'${r.nombre.replace(/'/g,"\\'")}')" title="Editar"><i class="fa-solid fa-pen"></i></button>
+                    <button class="act-btn act-del" onclick="elimRol(${r.idRol})" title="Eliminar"><i class="fa-solid fa-trash"></i></button>
+                </td>
+            </tr>`).join('');
+    }
+
+    // Tabla de usuarios
+    const tabU = document.getElementById('tabla-usuarios');
+    if(!usuarios.length) {
+        tabU.innerHTML = '<tr><td colspan="4" class="empty">No hay usuarios registrados.</td></tr>';
+    } else {
+        tabU.innerHTML = usuarios.map(u => `
+            <tr>
+                <td><strong>${u.nombre}</strong></td>
+                <td><span class="rol-badge">${u.rol_nombre || '—'}</span></td>
+                <td>${u.estado == 1
+                    ? '<span class="estado-on"><i class="fa-solid fa-circle-check"></i> Activo</span>'
+                    : '<span class="estado-off"><i class="fa-solid fa-circle-xmark"></i> Inactivo</span>'}</td>
+                <td>
+                    <button class="act-btn act-edit" onclick="editUsr(${u.idUsuario},'${u.nombre.replace(/'/g,"\\'")}',${u.idRol},${u.estado})" title="Editar"><i class="fa-solid fa-pen"></i></button>
+                    <button class="act-btn act-del" onclick="elimUsr(${u.idUsuario})" title="${u.estado==1?'Desactivar':'Activar'}"><i class="fa-solid fa-${u.estado==1?'ban':'rotate-left'}"></i></button>
+                </td>
+            </tr>`).join('');
+    }
+}
+
+// ── ROLES ──
+function editRol(id, nombre) {
+    editingRolId = id;
+    document.getElementById('rol-nombre').value = nombre;
+    document.getElementById('rol-form-title').innerHTML = '<i class="fa-solid fa-pen-to-square" style="color:#f59e0b"></i> Editar Rol';
+    document.getElementById('btn-cancel-rol').style.display = 'block';
+}
+function resetRol() {
+    editingRolId = null;
+    document.getElementById('rol-nombre').value = '';
+    document.getElementById('rol-form-title').innerHTML = '<i class="fa-solid fa-plus-circle"></i> Nuevo Rol';
+    document.getElementById('btn-cancel-rol').style.display = 'none';
+}
+async function guardarRol() {
+    const nombre = document.getElementById('rol-nombre').value.trim();
+    if(!nombre) return alert('Ingrese el nombre del rol.');
+    const payload = {nombre};
+    let res;
+    if(editingRolId) {
+        res = await fetch(`${API_ROL}?id=${editingRolId}`, {method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    } else {
+        res = await fetch(API_ROL, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    }
+    const data = await res.json();
+    if(data.error) return alert('Error: ' + data.error);
+    resetRol(); cargar();
+}
+async function elimRol(id) {
+    if(!confirm('¿Eliminar este rol?')) return;
+    const res = await fetch(`${API_ROL}?id=${id}`, {method:'DELETE'});
+    const data = await res.json();
+    if(data.error) return alert('⚠ ' + data.error);
+    cargar();
+}
+
+// ── USUARIOS ──
+function editUsr(id, nombre, idRol, estado) {
+    editingUsrId = id;
+    document.getElementById('usr-nombre').value = nombre;
+    document.getElementById('usr-pass').value = '';
+    document.getElementById('usr-rol').value = idRol;
+    document.getElementById('pass-hint').style.display = 'block';
+    document.getElementById('usr-form-title').innerHTML = '<i class="fa-solid fa-pen-to-square" style="color:#f59e0b"></i> Editar Usuario';
+    document.getElementById('btn-cancel-usr').style.display = 'block';
+}
+function resetUsr() {
+    editingUsrId = null;
+    document.getElementById('usr-nombre').value = '';
+    document.getElementById('usr-pass').value = '';
+    document.getElementById('usr-rol').value = '';
+    document.getElementById('pass-hint').style.display = 'none';
+    document.getElementById('usr-form-title').innerHTML = '<i class="fa-solid fa-plus-circle"></i> Nuevo Usuario';
+    document.getElementById('btn-cancel-usr').style.display = 'none';
+}
+async function guardarUsuario() {
+    const nombre = document.getElementById('usr-nombre').value.trim();
+    const pass   = document.getElementById('usr-pass').value;
+    const idRol  = document.getElementById('usr-rol').value;
+    if(!nombre) return alert('Ingrese el nombre de usuario.');
+    if(!editingUsrId && !pass) return alert('La contraseña es obligatoria para nuevos usuarios.');
+    if(!idRol) return alert('Seleccione un rol.');
+    const payload = {nombre, id_rol:idRol};
+    if(pass) payload.contrasena = pass;
+    let res;
+    if(editingUsrId) {
+        payload.estado = 1;
+        res = await fetch(`${API_USR}?id=${editingUsrId}`, {method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    } else {
+        res = await fetch(API_USR, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    }
+    const data = await res.json();
+    if(data.error) return alert('Error: ' + data.error);
+    resetUsr(); cargar();
+}
+async function elimUsr(id) {
+    if(!confirm('¿Desactivar/reactivar este usuario?')) return;
+    await fetch(`${API_USR}?id=${id}`, {method:'DELETE'});
+    cargar();
+}
+
+cargar();
+</script>
+</body>
+</html>

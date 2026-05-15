@@ -1,0 +1,241 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historias Médicas - IPSTAUCLA</title>
+    <meta name="description" content="Gestión de historias clínicas de pacientes IPSTAUCLA">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/modules.css">
+</head>
+<body>
+    <nav class="navbar">
+        <h1 style="cursor:pointer" onclick="window.location.href='../../index.html'">
+            IPSTAUCLA <i class="fa-solid fa-tooth"></i> <span style="color:#ec4899">&#127866;</span>
+        </h1>
+        <ul>
+            <li><a href="../../index.html"><i class="fa-solid fa-house"></i> Inicio</a></li>
+            <li>
+                <button class="nav-group-btn">
+                    <i class="fa-solid fa-database"></i> Maestros
+                    <i class="fa-solid fa-chevron-down arrow"></i>
+                </button>
+                <div class="nav-dropdown">
+                    <a href="./pacientes.html"><i class="fa-solid fa-hospital-user"></i> Pacientes</a>
+                    <a href="./odontologos.html"><i class="fa-solid fa-user-doctor"></i> Odontologos</a>
+                    <a href="./horarios.html"><i class="fa-regular fa-calendar-days"></i> Horarios</a>
+                    <a href="./tratamientos.html"><i class="fa-solid fa-tooth"></i> Tratamientos</a>
+                </div>
+            </li>
+            <li>
+                <button class="nav-group-btn">
+                    <i class="fa-solid fa-stethoscope"></i> Operaciones
+                    <i class="fa-solid fa-chevron-down arrow"></i>
+                </button>
+                <div class="nav-dropdown">
+                    <a href="./citas.html"><i class="fa-regular fa-calendar-check"></i> Citas</a>
+                    <a href="./presupuestos.html"><i class="fa-solid fa-file-invoice-dollar"></i> Presupuestos</a>
+                    <a href="./historias.html"><i class="fa-solid fa-notes-medical"></i> Historias Medicas</a>
+                    <a href="./seguimiento.html"><i class="fa-solid fa-teeth-open"></i> Seguimiento Clinico</a>
+                </div>
+            </li>
+            <li>
+                <button class="nav-group-btn">
+                    <i class="fa-solid fa-gear"></i> Sistema
+                    <i class="fa-solid fa-chevron-down arrow"></i>
+                </button>
+                <div class="nav-dropdown">
+                    <a href="./roles.html"><i class="fa-solid fa-user-shield"></i> Roles y Usuarios</a>
+                    <a href="./reportes.html"><i class="fa-solid fa-chart-pie"></i> Reportes</a>
+                </div>
+            </li>
+        </ul>
+    </nav>
+
+    <div class="page-header ph-pink">
+        <i class="fa-solid fa-notes-medical"></i>
+        <div>
+            <h1>Historias Médicas</h1>
+            <p>Registro, actualización y consulta de antecedentes clínicos por paciente</p>
+        </div>
+    </div>
+
+    <div class="content-grid">
+        <div class="form-card">
+            <h2 id="form-title"><i class="fa-solid fa-file-medical"></i> Nueva Historia Médica</h2>
+            <form id="form-historia">
+                <label>Paciente *</label>
+                <select id="id_paciente" required onchange="verificarHistoriaPaciente(this.value)">
+                    <option value="">Seleccione paciente...</option>
+                </select>
+
+                <div class="patient-info-box" id="patient-status-box">
+                    <strong id="patient-status-title">Estado</strong>
+                    <span id="patient-status-msg"></span>
+                </div>
+
+                <label>Alergias Conocidas</label>
+                <textarea id="alergia" placeholder="Alergias a medicamentos, anestesia, látex, etc. (dejar en blanco si no aplica)" rows="4"></textarea>
+
+                <label>Observaciones / Antecedentes Médicos</label>
+                <textarea id="observacion" placeholder="Condiciones sistémicas (hipertensión, diabetes), cirugías previas, medicación actual..." rows="5"></textarea>
+
+                <button type="submit" class="btn-submit" id="btn-submit">
+                    <i class="fa-solid fa-floppy-disk"></i> Guardar Historia Médica
+                </button>
+                <button type="button" class="btn-cancel" id="btn-cancel" onclick="resetearFormulario()" style="display:none;">
+                    <i class="fa-solid fa-xmark"></i> Cancelar Edición
+                </button>
+            </form>
+        </div>
+
+        <div class="table-card">
+            <div class="table-toolbar">
+                <h2>Historias Clínicas Registradas</h2>
+                <span id="count-historias" style="font-size:0.85rem; color:var(--secondary);"></span>
+            </div>
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Paciente</th>
+                            <th>Alergias</th>
+                            <th>Observaciones / Antecedentes</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-body">
+                        <tr><td colspan="4" style="text-align:center;padding:40px;color:#94a3b8;">Cargando historias...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_HISTORIAS = '../../api/auth/historias.php';
+        const API_PACIENTES = '../../api/auth/pacientes.php';
+        let historiaActualId = null;
+
+        async function cargarPacientes() {
+            const res = await fetch(API_PACIENTES);
+            const pacientes = await res.json();
+            const sel = document.getElementById('id_paciente');
+            sel.innerHTML = '<option value="">Seleccione paciente...</option>' + pacientes.map(p => `<option value="${p.id_paciente || p.idPaciente}">${p.cedula} — ${p.nombre} ${p.apellido}</option>`).join('');
+        }
+
+        async function verificarHistoriaPaciente(idPaciente) {
+            const box = document.getElementById('patient-status-box');
+            const btn = document.getElementById('btn-submit');
+            if (!idPaciente) {
+                box.style.display = 'none';
+                document.getElementById('alergia').value = '';
+                document.getElementById('observacion').value = '';
+                historiaActualId = null;
+                return;
+            }
+            try {
+                const res = await fetch(`${API_HISTORIAS}?id_paciente=${idPaciente}`);
+                const historia = await res.json();
+                box.style.display = 'block';
+                if (historia && historia.id_historia_medica) {
+                    historiaActualId = historia.id_historia_medica;
+                    document.getElementById('alergia').value = historia.alergia || '';
+                    document.getElementById('observacion').value = historia.observacion || '';
+                    box.className = 'patient-info-box has-historia';
+                    document.getElementById('patient-status-title').textContent = '⚠ Este paciente ya tiene historia médica registrada';
+                    document.getElementById('patient-status-msg').textContent = 'Los campos se han cargado. Modifique y guarde para actualizar.';
+                    btn.innerHTML = '<i class="fa-solid fa-rotate"></i> Actualizar Historia';
+                    btn.style.background = 'linear-gradient(135deg, #f59e0b, #d97706)';
+                    document.getElementById('btn-cancel').style.display = 'block';
+                    document.getElementById('form-title').innerHTML = '<i class="fa-solid fa-file-pen" style="color:#f59e0b;"></i> Actualizar Historia';
+                } else {
+                    historiaActualId = null;
+                    document.getElementById('alergia').value = '';
+                    document.getElementById('observacion').value = '';
+                    box.className = 'patient-info-box';
+                    document.getElementById('patient-status-title').textContent = '✓ Sin historia médica previa';
+                    document.getElementById('patient-status-msg').textContent = 'Se creará una nueva historia para este paciente.';
+                    btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Guardar Historia Médica';
+                    btn.style.background = '';
+                    document.getElementById('btn-cancel').style.display = 'none';
+                    document.getElementById('form-title').innerHTML = '<i class="fa-solid fa-file-medical"></i> Nueva Historia Médica';
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        async function cargarHistorias() {
+            const res = await fetch(API_HISTORIAS);
+            const historias = await res.json();
+            const body = document.getElementById('tabla-body');
+            const counter = document.getElementById('count-historias');
+            if (counter) counter.textContent = `${historias.length} historia(s) registrada(s)`;
+            if (!historias || historias.length === 0) {
+                body.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:40px;color:#94a3b8;">No hay historias médicas registradas.</td></tr>';
+                return;
+            }
+            body.innerHTML = historias.map(h => `
+                <tr>
+                    <td><strong>${h.paciente_nombre} ${h.paciente_apellido}</strong><br><small style="color:var(--secondary);">${h.paciente_cedula}</small></td>
+                    <td>${h.alergia ? `<span class="alergia-tag"><i class="fa-solid fa-triangle-exclamation"></i> ${h.alergia}</span>` : '<span class="sin-alergia">Sin alergias registradas</span>'}</td>
+                    <td style="font-size:0.85rem; max-width:200px;">${h.observacion || '<span class="sin-alergia">Sin observaciones</span>'}</td>
+                    <td>
+                        <div class="action-btns">
+                            <button class="btn-edit" title="Editar esta historia" onclick="seleccionarParaEdicion(${h.idPaciente || h.id_paciente})">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                            <button class="btn-del" title="Eliminar historia" onclick="eliminar(${h.id_historia_medica || h.idHistoria_Medica})">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function seleccionarParaEdicion(idPaciente) {
+            document.getElementById('id_paciente').value = idPaciente;
+            verificarHistoriaPaciente(idPaciente);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function resetearFormulario() {
+            historiaActualId = null;
+            document.getElementById('form-historia').reset();
+            document.getElementById('patient-status-box').style.display = 'none';
+            document.getElementById('form-title').innerHTML = '<i class="fa-solid fa-file-medical"></i> Nueva Historia Médica';
+            document.getElementById('btn-submit').innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Guardar Historia Médica';
+            document.getElementById('btn-submit').style.background = '';
+            document.getElementById('btn-cancel').style.display = 'none';
+        }
+
+        async function eliminar(id) {
+            if (!confirm('¿Eliminar esta historia médica? Esta acción es permanente.')) return;
+            await fetch(`${API_HISTORIAS}?id=${id}`, { method: 'DELETE' });
+            resetearFormulario();
+            cargarHistorias();
+        }
+
+        document.getElementById('form-historia').onsubmit = async (e) => {
+            e.preventDefault();
+            const payload = {
+                id_paciente: document.getElementById('id_paciente').value,
+                alergia: document.getElementById('alergia').value,
+                observacion: document.getElementById('observacion').value
+            };
+            const res = await fetch(API_HISTORIAS, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+            const result = await res.json();
+            if (result.success) {
+                alert(result.message || 'Historia guardada con éxito.');
+                resetearFormulario();
+                cargarHistorias();
+            } else {
+                alert(result.error || 'Error al guardar la historia.');
+            }
+        };
+
+        cargarPacientes().then(cargarHistorias);
+    </script>
+</body>
+</html>

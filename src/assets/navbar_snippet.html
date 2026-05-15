@@ -1,0 +1,52 @@
+<!-- NAVBAR IPSTAUCLA — snippet para copiar en todas las páginas -->
+<!-- Ajustar href según nivel de ruta: 
+     - Desde src/pages/*.html → href="../../index.html" y href="./pagina.html"
+     - Desde index.html → href="./index.html" y href="./src/pages/pagina.html"  -->
+<nav class="navbar">
+    <h1 style="cursor:pointer" onclick="window.location.href='../../index.html'">
+        IPSTAUCLA <i class="fa-solid fa-tooth"></i> <span style="color:#ec4899">🌺</span>
+    </h1>
+    <ul>
+        <li><a href="../../index.html"><i class="fa-solid fa-house"></i> Inicio</a></li>
+
+        <!-- Maestros -->
+        <li>
+            <button class="nav-group-btn">
+                <i class="fa-solid fa-database"></i> Maestros
+                <i class="fa-solid fa-chevron-down arrow"></i>
+            </button>
+            <div class="nav-dropdown">
+                <a href="./pacientes.html"><i class="fa-solid fa-hospital-user"></i> Pacientes</a>
+                <a href="./odontologos.html"><i class="fa-solid fa-user-doctor"></i> Odontólogos</a>
+                <a href="./horarios.html"><i class="fa-regular fa-calendar-days"></i> Horarios</a>
+                <a href="./tratamientos.html"><i class="fa-solid fa-tooth"></i> Tratamientos</a>
+            </div>
+        </li>
+
+        <!-- Operaciones -->
+        <li>
+            <button class="nav-group-btn">
+                <i class="fa-solid fa-stethoscope"></i> Operaciones
+                <i class="fa-solid fa-chevron-down arrow"></i>
+            </button>
+            <div class="nav-dropdown">
+                <a href="./citas.html"><i class="fa-regular fa-calendar-check"></i> Citas</a>
+                <a href="./presupuestos.html"><i class="fa-solid fa-file-invoice-dollar"></i> Presupuestos</a>
+                <a href="./historias.html"><i class="fa-solid fa-notes-medical"></i> Historias Médicas</a>
+                <a href="./seguimiento.html"><i class="fa-solid fa-teeth-open"></i> Seguimiento Clínico</a>
+            </div>
+        </li>
+
+        <!-- Sistema -->
+        <li>
+            <button class="nav-group-btn">
+                <i class="fa-solid fa-gear"></i> Sistema
+                <i class="fa-solid fa-chevron-down arrow"></i>
+            </button>
+            <div class="nav-dropdown">
+                <a href="./roles.html"><i class="fa-solid fa-user-shield"></i> Roles y Usuarios</a>
+                <a href="./reportes.html"><i class="fa-solid fa-chart-pie"></i> Reportes</a>
+            </div>
+        </li>
+    </ul>
+</nav>

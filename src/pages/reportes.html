@@ -1,0 +1,349 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reportes del Sistema - IPSTAUCLA</title>
+    <meta name="description" content="Panel centralizado de reportes operacionales, de supervisión y gerenciales del sistema IPSTAUCLA">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/modules.css">
+    <style>
+
+        .reports-area { padding: 24px 5%; }
+
+        .nivel-section { margin-bottom: 30px; }
+        .nivel-title {
+            display: flex; align-items: center; gap: 12px;
+            font-size: 1rem; font-weight: 700; margin-bottom: 14px;
+            padding-bottom: 10px; border-bottom: 2px solid;
+        }
+        .nivel-op { color: #065f46; border-color: #d1fae5; }
+        .nivel-sup { color: #92400e; border-color: #fef3c7; }
+        .nivel-ger { color: #4c1d95; border-color: #ede9fe; }
+
+        .report-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+
+        .report-btn {
+            background: white; border: 1.5px solid #e2e8f0;
+            border-radius: 12px; padding: 18px;
+            cursor: pointer; text-align: left;
+            transition: var(--transition); display: flex;
+            align-items: flex-start; gap: 14px;
+            font-family: 'Outfit', sans-serif;
+            box-shadow: var(--shadow-sm);
+        }
+        .report-btn:hover { border-color: currentColor; transform: translateY(-2px); box-shadow: var(--shadow-md); }
+
+        .report-icon { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0; }
+        .icon-op { background: #d1fae5; color: #065f46; }
+        .icon-sup { background: #fef3c7; color: #92400e; }
+        .icon-ger { background: #ede9fe; color: #4c1d95; }
+
+        .report-btn-text strong { display: block; font-size: 0.95rem; font-weight: 700; color: var(--dark); margin-bottom: 2px; }
+        .report-btn-text small { font-size: 0.8rem; color: var(--secondary); line-height: 1.4; }
+
+        /* Área de resultados */
+        .result-card {
+            background: white; border-radius: 14px;
+            box-shadow: var(--shadow-md); overflow: hidden;
+            display: none;
+        }
+        .result-header {
+            background: linear-gradient(135deg, #4c1d95, #8b5cf6);
+            color: white; padding: 20px 28px;
+            display: flex; align-items: center; justify-content: space-between; gap: 16px;
+        }
+        .result-header h2 { margin: 0; font-size: 1.1rem; font-weight: 700; }
+        .result-header small { opacity: 0.8; font-size: 0.8rem; }
+        .btn-print {
+            background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.4);
+            padding: 8px 18px; border-radius: 8px;
+            font-family: 'Outfit', sans-serif; font-size: 0.9rem; font-weight: 600;
+            cursor: pointer; display: flex; align-items: center; gap: 7px;
+            transition: var(--transition); white-space: nowrap;
+        }
+        .btn-print:hover { background: rgba(255,255,255,0.35); }
+
+        .result-body { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        thead { background: #f8fafc; }
+        thead th { padding: 11px 16px; text-align: left; font-size: 0.75rem; font-weight: 700; color: var(--secondary); text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid #e2e8f0; }
+        tbody td { padding: 12px 16px; border-bottom: 1px solid #f1f5f9; font-size: 0.88rem; }
+        tbody tr:last-child td { border-bottom: none; }
+        tbody tr:hover { background: #f8fafc; }
+
+        .loading-row td { text-align: center; padding: 50px; color: var(--secondary); font-size: 0.95rem; }
+        .empty-row td { text-align: center; padding: 50px; color: #94a3b8; }
+        .error-row td { text-align: center; padding: 30px; color: #dc2626; }
+
+        .summary-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; padding: 20px 28px; border-bottom: 1px solid #f1f5f9; }
+        .summary-card { background: #f8fafc; border-radius: 10px; padding: 16px; text-align: center; }
+        .summary-card .val { font-size: 1.8rem; font-weight: 800; color: var(--dark); }
+        .summary-card .lbl { font-size: 0.8rem; color: var(--secondary); margin-top: 4px; }
+
+        @media print {
+            .navbar, .page-header, .reports-area > .nivel-section, .btn-print { display: none !important; }
+            .result-card { display: block !important; box-shadow: none; }
+            .result-header { background: #4c1d95 !important; -webkit-print-color-adjust: exact; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <h1 style="cursor:pointer" onclick="window.location.href='../../index.html'">
+            IPSTAUCLA <i class="fa-solid fa-tooth"></i> <span style="color:#ec4899">&#127866;</span>
+        </h1>
+        <ul>
+            <li><a href="../../index.html"><i class="fa-solid fa-house"></i> Inicio</a></li>
+            <li>
+                <button class="nav-group-btn">
+                    <i class="fa-solid fa-database"></i> Maestros
+                    <i class="fa-solid fa-chevron-down arrow"></i>
+                </button>
+                <div class="nav-dropdown">
+                    <a href="./pacientes.html"><i class="fa-solid fa-hospital-user"></i> Pacientes</a>
+                    <a href="./odontologos.html"><i class="fa-solid fa-user-doctor"></i> Odontologos</a>
+                    <a href="./horarios.html"><i class="fa-regular fa-calendar-days"></i> Horarios</a>
+                    <a href="./tratamientos.html"><i class="fa-solid fa-tooth"></i> Tratamientos</a>
+                </div>
+            </li>
+            <li>
+                <button class="nav-group-btn">
+                    <i class="fa-solid fa-stethoscope"></i> Operaciones
+                    <i class="fa-solid fa-chevron-down arrow"></i>
+                </button>
+                <div class="nav-dropdown">
+                    <a href="./citas.html"><i class="fa-regular fa-calendar-check"></i> Citas</a>
+                    <a href="./presupuestos.html"><i class="fa-solid fa-file-invoice-dollar"></i> Presupuestos</a>
+                    <a href="./historias.html"><i class="fa-solid fa-notes-medical"></i> Historias Medicas</a>
+                    <a href="./seguimiento.html"><i class="fa-solid fa-teeth-open"></i> Seguimiento Clinico</a>
+                </div>
+            </li>
+            <li>
+                <button class="nav-group-btn">
+                    <i class="fa-solid fa-gear"></i> Sistema
+                    <i class="fa-solid fa-chevron-down arrow"></i>
+                </button>
+                <div class="nav-dropdown">
+                    <a href="./roles.html"><i class="fa-solid fa-user-shield"></i> Roles y Usuarios</a>
+                    <a href="./reportes.html"><i class="fa-solid fa-chart-pie"></i> Reportes</a>
+                </div>
+            </li>
+        </ul>
+    </nav>
+
+    <div class="page-header ph-dark-indigo">
+        <i class="fa-solid fa-chart-pie"></i>
+        <div>
+            <h1>Reportes del Sistema</h1>
+            <p>9 reportes funcionales: Operacionales · Supervisión · Gerenciales — con opción de impresión</p>
+        </div>
+    </div>
+
+    <div class="reports-area">
+
+        <!-- Nivel Operacional -->
+        <div class="nivel-section">
+            <div class="nivel-title nivel-op">
+                <i class="fa-solid fa-layer-group"></i> NIVEL OPERACIONAL — Información Diaria y Transaccional
+            </div>
+            <div class="report-grid">
+                <button class="report-btn" onclick="cargarReporte(1)" style="color: #065f46;">
+                    <div class="report-icon icon-op"><i class="fa-regular fa-calendar-check"></i></div>
+                    <div class="report-btn-text">
+                        <strong>R1 — Citas Programadas</strong>
+                        <small>Listado completo de citas activas ordenadas por fecha y hora</small>
+                    </div>
+                </button>
+                <button class="report-btn" onclick="cargarReporte(2)" style="color: #065f46;">
+                    <div class="report-icon icon-op"><i class="fa-solid fa-tags"></i></div>
+                    <div class="report-btn-text">
+                        <strong>R2 — Catálogo de Servicios y Precios</strong>
+                        <small>Tratamientos activos con códigos y tarifas vigentes</small>
+                    </div>
+                </button>
+                <button class="report-btn" onclick="cargarReporte(3)" style="color: #065f46;">
+                    <div class="report-icon icon-op"><i class="fa-solid fa-address-book"></i></div>
+                    <div class="report-btn-text">
+                        <strong>R3 — Directorio de Pacientes</strong>
+                        <small>Pacientes activos con información demográfica y de contacto</small>
+                    </div>
+                </button>
+            </div>
+        </div>
+
+        <!-- Nivel Supervisión -->
+        <div class="nivel-section">
+            <div class="nivel-title nivel-sup">
+                <i class="fa-solid fa-eye"></i> NIVEL DE SUPERVISIÓN — Monitoreo y Control de Operaciones
+            </div>
+            <div class="report-grid">
+                <button class="report-btn" onclick="cargarReporte(4)" style="color: #92400e;">
+                    <div class="report-icon icon-sup"><i class="fa-solid fa-user-doctor"></i></div>
+                    <div class="report-btn-text">
+                        <strong>R4 — Carga de Citas por Odontólogo</strong>
+                        <small>Distribución de citas activas y canceladas por especialista</small>
+                    </div>
+                </button>
+                <button class="report-btn" onclick="cargarReporte(5)" style="color: #92400e;">
+                    <div class="report-icon icon-sup"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+                    <div class="report-btn-text">
+                        <strong>R5 — Presupuestos por Paciente</strong>
+                        <small>Cotizaciones emitidas, servicios incluidos y montos por paciente</small>
+                    </div>
+                </button>
+                <button class="report-btn" onclick="cargarReporte(6)" style="color: #92400e;">
+                    <div class="report-icon icon-sup"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                    <div class="report-btn-text">
+                        <strong>R6 — Alertas Clínicas (Alergias)</strong>
+                        <small>Pacientes con alergias críticas que requieren atención especial</small>
+                    </div>
+                </button>
+            </div>
+        </div>
+
+        <!-- Nivel Gerencial -->
+        <div class="nivel-section">
+            <div class="nivel-title nivel-ger">
+                <i class="fa-solid fa-chart-line"></i> NIVEL GERENCIAL — Indicadores Estratégicos y Agregados
+            </div>
+            <div class="report-grid">
+                <button class="report-btn" onclick="cargarReporte(7)" style="color: #4c1d95;">
+                    <div class="report-icon icon-ger"><i class="fa-solid fa-sack-dollar"></i></div>
+                    <div class="report-btn-text">
+                        <strong>R7 — Ingresos Proyectados Totales</strong>
+                        <small>Suma global de todos los presupuestos activos emitidos</small>
+                    </div>
+                </button>
+                <button class="report-btn" onclick="cargarReporte(8)" style="color: #4c1d95;">
+                    <div class="report-icon icon-ger"><i class="fa-solid fa-ranking-star"></i></div>
+                    <div class="report-btn-text">
+                        <strong>R8 — Tratamientos Más Demandados</strong>
+                        <small>Ranking de servicios odontológicos por frecuencia de cotización</small>
+                    </div>
+                </button>
+                <button class="report-btn" onclick="cargarReporte(9)" style="color: #4c1d95;">
+                    <div class="report-icon icon-ger"><i class="fa-solid fa-chart-simple"></i></div>
+                    <div class="report-btn-text">
+                        <strong>R9 — Distribución de Pacientes por Tipo</strong>
+                        <small>Proporción de pacientes Afiliados vs Externos (con %)</small>
+                    </div>
+                </button>
+            </div>
+        </div>
+
+        <!-- Área de Resultados -->
+        <div class="result-card" id="result-card">
+            <div class="result-header">
+                <div>
+                    <h2 id="result-title">Resultado del Reporte</h2>
+                    <small id="result-date"></small>
+                </div>
+                <button class="btn-print" onclick="window.print()">
+                    <i class="fa-solid fa-print"></i> Imprimir / Guardar PDF
+                </button>
+            </div>
+            <div id="summary-section" style="display:none;"></div>
+            <div class="result-body">
+                <table id="result-table">
+                    <thead><tr id="result-thead"></tr></thead>
+                    <tbody id="result-tbody"></tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const LABEL_MAP = {
+            fecha_cita: "Fecha de Cita", hora_cita: "Hora", motivo: "Motivo",
+            paciente_nombre: "Nombre Paciente", paciente_apellido: "Apellido Paciente",
+            paciente_cedula: "Cédula", odontologo_nombre: "Odontólogo", odontologo_especialidad: "Especialidad",
+            codigo: "Código", nombre: "Nombre / Descripción", descripcion: "Descripción del Servicio",
+            precio: "Precio ($)", cedula: "Cédula", apellido: "Apellido",
+            fecha_nac: "F. Nacimiento", telefono: "Teléfono", tipo_paciente: "Tipo Paciente",
+            especialidad: "Especialidad", citas_activas: "Citas Activas",
+            citas_canceladas: "Citas Canceladas", total_citas: "Total Citas Asignadas",
+            idPresupuesto: "N° Presupuesto", fecha_pre: "Fecha Emisión",
+            cantidad_tratamientos: "Cant. Tratamientos", monto_total: "Monto Total ($)",
+            alergia: "Alergia Registrada", observacion: "Observaciones Médicas",
+            total_presupuestos_emitidos: "Total Presupuestos", ingresos_proyectados_totales: "Ingresos Proyectados ($)",
+            total_solicitado: "Unidades Cotizadas", monto_acumulado: "Monto Acumulado ($)",
+            cantidad: "Cantidad Pacientes", porcentaje: "Porcentaje (%)"
+        };
+
+        const MONEY_KEYS = ['precio', 'monto_total', 'ingresos_proyectados_totales', 'monto_acumulado', 'precio_pre'];
+
+        function fmtKey(k) { return LABEL_MAP[k] || k.replace(/_/g, ' ').toUpperCase(); }
+        function fmtVal(k, v) {
+            if (v === null || v === undefined || v === '') return '—';
+            if (MONEY_KEYS.includes(k) && !isNaN(v)) return '$' + parseFloat(v).toFixed(2);
+            return v;
+        }
+
+        async function cargarReporte(tipo) {
+            const card = document.getElementById('result-card');
+            const title = document.getElementById('result-title');
+            const date = document.getElementById('result-date');
+            const thead = document.getElementById('result-thead');
+            const tbody = document.getElementById('result-tbody');
+
+            card.style.display = 'block';
+            title.textContent = 'Generando reporte...';
+            date.textContent = 'Consultando base de datos...';
+            thead.innerHTML = '';
+            tbody.innerHTML = '<tr class="loading-row"><td colspan="10"><i class="fa-solid fa-spinner fa-spin"></i> Procesando consulta...</td></tr>';
+            document.getElementById('summary-section').style.display = 'none';
+            card.scrollIntoView({ behavior: 'smooth' });
+
+            try {
+                const res = await fetch(`../../api/auth/reportes.php?tipo=${tipo}`);
+                const json = await res.json();
+
+                if (json.error) {
+                    title.textContent = 'Error al generar reporte';
+                    tbody.innerHTML = `<tr class="error-row"><td colspan="10"><i class="fa-solid fa-circle-xmark"></i> ${json.error}</td></tr>`;
+                    return;
+                }
+
+                title.textContent = json.titulo;
+                date.textContent = 'Generado el: ' + new Date().toLocaleString('es-VE');
+                const data = json.data;
+
+                if (!data || data.length === 0) {
+                    tbody.innerHTML = '<tr class="empty-row"><td colspan="10">No se encontraron registros para este reporte.</td></tr>';
+                    return;
+                }
+
+                // Resumen especial para reporte gerencial R7
+                if (tipo === 7 && data[0]) {
+                    document.getElementById('summary-section').style.display = 'block';
+                    document.getElementById('summary-section').innerHTML = `
+                        <div class="summary-cards">
+                            <div class="summary-card">
+                                <div class="val" style="color:#0284c7;">${data[0].total_presupuestos_emitidos || 0}</div>
+                                <div class="lbl">Presupuestos Emitidos</div>
+                            </div>
+                            <div class="summary-card">
+                                <div class="val" style="color:#059669;">$${parseFloat(data[0].ingresos_proyectados_totales || 0).toFixed(2)}</div>
+                                <div class="lbl">Ingresos Proyectados Totales</div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                const claves = Object.keys(data[0]);
+                thead.innerHTML = claves.map(k => `<th>${fmtKey(k)}</th>`).join('');
+                tbody.innerHTML = data.map(row =>
+                    '<tr>' + claves.map(k => `<td>${fmtVal(k, row[k])}</td>`).join('') + '</tr>'
+                ).join('');
+
+            } catch (err) {
+                title.textContent = 'Error de Conexión';
+                tbody.innerHTML = `<tr class="error-row"><td colspan="10"><i class="fa-solid fa-wifi"></i> No se pudo conectar con el servidor.</td></tr>`;
+            }
+        }
+    </script>
+</body>
+</html>

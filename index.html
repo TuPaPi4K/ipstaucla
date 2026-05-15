@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inicio - IPSTAUCLA</title>
+    <meta name="description" content="Panel principal del Sistema de Gestión Odontológica IPSTAUCLA">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="./src/assets/css/style.css">
+    <style>
+        .hero-section {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 50%, #0ea5e9 100%);
+            color: white;
+            padding: 50px 5%;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, rgba(236,72,153,0.25) 0%, transparent 70%);
+            top: -200px; right: -100px; border-radius: 50%;
+        }
+        .hero-section h2 { font-size: 2rem; font-weight: 700; margin-bottom: 8px; position: relative; }
+        .hero-section p { font-size: 1rem; opacity: 0.85; max-width: 500px; margin: 0 auto; position: relative; }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 20px;
+            padding: 40px 5%;
+        }
+
+        .menu-item {
+            background: var(--white);
+            border-radius: 14px;
+            padding: 28px 22px;
+            text-decoration: none;
+            color: var(--dark);
+            border-top: 4px solid var(--primary);
+            box-shadow: var(--shadow-md);
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        .menu-item:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+        .menu-item i { font-size: 2rem; color: var(--primary); }
+        .menu-item h3 { font-size: 1.1rem; font-weight: 700; margin: 0; }
+        .menu-item p { font-size: 0.85rem; color: var(--secondary); margin: 0; line-height: 1.5; }
+
+        .item-pacientes { border-top-color: #0284c7; }
+        .item-pacientes i { color: #0284c7; }
+        .item-odontologos { border-top-color: #7c3aed; }
+        .item-odontologos i { color: #7c3aed; }
+        .item-tratamientos { border-top-color: #f59e0b; }
+        .item-tratamientos i { color: #f59e0b; }
+
+        .stats-bar {
+            background: white;
+            border-top: 1px solid #e2e8f0;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 20px 5%;
+            display: flex;
+            gap: 30px;
+            overflow-x: auto;
+        }
+        .stat-item { 
+            display: flex; align-items: center; gap: 12px; 
+            white-space: nowrap; min-width: fit-content;
+        }
+        .stat-icon {
+            width: 44px; height: 44px;
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem;
+        }
+        .stat-item strong { font-size: 1.4rem; font-weight: 800; color: var(--dark); display: block; }
+        .stat-item small { font-size: 0.8rem; color: var(--secondary); }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <h1 style="cursor:pointer" onclick="window.location.href='./index.html'">
+            IPSTAUCLA <i class="fa-solid fa-tooth"></i> <span style="color:#ec4899">🌺</span>
+        </h1>
+        <ul>
+            <li><a href="./index.html"><i class="fa-solid fa-house"></i> Inicio</a></li>
+            <li>
+                <button class="nav-group-btn">
+                    <i class="fa-solid fa-database"></i> Maestros
+                    <i class="fa-solid fa-chevron-down arrow"></i>
+                </button>
+                <div class="nav-dropdown">
+                    <a href="./src/pages/pacientes.html"><i class="fa-solid fa-hospital-user"></i> Pacientes</a>
+                    <a href="./src/pages/odontologos.html"><i class="fa-solid fa-user-doctor"></i> Odontólogos</a>
+                    <a href="./src/pages/horarios.html"><i class="fa-regular fa-calendar-days"></i> Horarios</a>
+                    <a href="./src/pages/tratamientos.html"><i class="fa-solid fa-tooth"></i> Tratamientos</a>
+                </div>
+            </li>
+            <li>
+                <button class="nav-group-btn">
+                    <i class="fa-solid fa-stethoscope"></i> Operaciones
+                    <i class="fa-solid fa-chevron-down arrow"></i>
+                </button>
+                <div class="nav-dropdown">
+                    <a href="./src/pages/citas.html"><i class="fa-regular fa-calendar-check"></i> Citas</a>
+                    <a href="./src/pages/presupuestos.html"><i class="fa-solid fa-file-invoice-dollar"></i> Presupuestos</a>
+                    <a href="./src/pages/historias.html"><i class="fa-solid fa-notes-medical"></i> Historias Médicas</a>
+                    <a href="./src/pages/seguimiento.html"><i class="fa-solid fa-teeth-open"></i> Seguimiento Clínico</a>
+                </div>
+            </li>
+            <li>
+                <button class="nav-group-btn">
+                    <i class="fa-solid fa-gear"></i> Sistema
+                    <i class="fa-solid fa-chevron-down arrow"></i>
+                </button>
+                <div class="nav-dropdown">
+                    <a href="./src/pages/roles.html"><i class="fa-solid fa-user-shield"></i> Roles y Usuarios</a>
+                    <a href="./src/pages/reportes.html"><i class="fa-solid fa-chart-pie"></i> Reportes</a>
+                </div>
+            </li>
+        </ul>
+    </nav>
+
+    <main>
+        <section class="hero-section">
+            <h2>Panel de Control <i class="fa-solid fa-tooth"></i></h2>
+            <p>Sistema de Gestión Odontológica Integral — Seleccione un módulo para comenzar.</p>
+        </section>
+
+        <!-- Barra de estadísticas rápidas -->
+        <div class="stats-bar" id="stats-bar">
+            <div class="stat-item">
+                <div class="stat-icon" style="background:#eff6ff;"><i class="fa-solid fa-hospital-user" style="color:#0284c7;"></i></div>
+                <div><strong id="count-pacientes">—</strong><small>Pacientes Activos</small></div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-icon" style="background:#faf5ff;"><i class="fa-solid fa-user-doctor" style="color:#7c3aed;"></i></div>
+                <div><strong id="count-odontologos">—</strong><small>Odontólogos</small></div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-icon" style="background:#ecfdf5;"><i class="fa-regular fa-calendar-check" style="color:#10b981;"></i></div>
+                <div><strong id="count-citas">—</strong><small>Citas Activas</small></div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-icon" style="background:#fff7ed;"><i class="fa-solid fa-tooth" style="color:#f59e0b;"></i></div>
+                <div><strong id="count-tratamientos">—</strong><small>Tratamientos</small></div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-icon" style="background:#fdf4ff;"><i class="fa-solid fa-file-invoice-dollar" style="color:#d946ef;"></i></div>
+                <div><strong id="count-presupuestos">—</strong><small>Presupuestos</small></div>
+            </div>
+        </div>
+
+        <div class="menu-grid">
+            <a href="./src/pages/pacientes.html" class="menu-item item-pacientes">
+                <i class="fa-solid fa-hospital-user"></i>
+                <h3>Pacientes</h3>
+                <p>Registro, consulta y actualización de datos clínicos.</p>
+            </a>
+            <a href="./src/pages/odontologos.html" class="menu-item item-odontologos">
+                <i class="fa-solid fa-user-doctor"></i>
+                <h3>Odontólogos</h3>
+                <p>Gestión de especialistas y horarios de atención.</p>
+            </a>
+            <a href="./src/pages/tratamientos.html" class="menu-item item-tratamientos">
+                <i class="fa-solid fa-tooth"></i>
+                <h3>Tratamientos</h3>
+                <p>Catálogo de servicios odontológicos y precios.</p>
+            </a>
+            <a href="./src/pages/citas.html" class="menu-item" style="border-top-color: #10b981;">
+                <i class="fa-regular fa-calendar-check" style="color: #10b981;"></i>
+                <h3>Citas</h3>
+                <p>Programación y control de citas odontológicas.</p>
+            </a>
+            <a href="./src/pages/presupuestos.html" class="menu-item" style="border-top-color: #0284c7;">
+                <i class="fa-solid fa-file-invoice-dollar" style="color: #0284c7;"></i>
+                <h3>Presupuestos</h3>
+                <p>Generación de cotizaciones y planes de tratamiento.</p>
+            </a>
+            <a href="./src/pages/historias.html" class="menu-item" style="border-top-color: #ec4899;">
+                <i class="fa-solid fa-notes-medical" style="color: #ec4899;"></i>
+                <h3>Historias Médicas</h3>
+                <p>Registro de antecedentes y alergias por paciente.</p>
+            </a>
+            <a href="./src/pages/horarios.html" class="menu-item" style="border-top-color: #1a73e8;">
+                <i class="fa-regular fa-calendar-days" style="color: #1a73e8;"></i>
+                <h3>Horarios de Atención</h3>
+                <p>Asigne días y rangos de horario por odontólogo.</p>
+            </a>
+            <a href="./src/pages/seguimiento.html" class="menu-item" style="border-top-color: #2563eb;">
+                <i class="fa-solid fa-teeth-open" style="color: #2563eb;"></i>
+                <h3>Seguimiento Clínico</h3>
+                <p>Odontograma interactivo con historial de tratamientos por diente.</p>
+            </a>
+            <a href="./src/pages/roles.html" class="menu-item" style="border-top-color: #4c1d95;">
+                <i class="fa-solid fa-user-shield" style="color: #4c1d95;"></i>
+                <h3>Roles y Usuarios</h3>
+                <p>Administración de perfiles de acceso y cuentas del sistema.</p>
+            </a>
+            <a href="./src/pages/reportes.html" class="menu-item" style="border-top-color: #8b5cf6;">
+                <i class="fa-solid fa-chart-pie" style="color: #8b5cf6;"></i>
+                <h3>Reportes del Sistema</h3>
+                <p>9 reportes: operacionales, supervisión y gerenciales con impresión.</p>
+            </a>
+        </div>
+    </main>
+
+    <script>
+        // Carga de estadísticas rápidas desde las APIs
+        async function cargarEstadisticas() {
+            const apis = [
+                { url: './api/auth/pacientes.php', id: 'count-pacientes' },
+                { url: './api/auth/odontologos.php', id: 'count-odontologos' },
+                { url: './api/auth/citas.php', id: 'count-citas' },
+                { url: './api/auth/tratamientos.php', id: 'count-tratamientos' },
+                { url: './api/auth/presupuestos.php', id: 'count-presupuestos' }
+            ];
+            for (const api of apis) {
+                try {
+                    const res = await fetch(api.url);
+                    const data = await res.json();
+                    const el = document.getElementById(api.id);
+                    if (el && Array.isArray(data)) el.textContent = data.length;
+                } catch (e) {
+                    const el = document.getElementById(api.id);
+                    if (el) el.textContent = '-';
+                }
+            }
+        }
+        cargarEstadisticas();
+    </script>
+
+    <script src="./src/assets/js/main.js"></script>
+</body>
+</html>

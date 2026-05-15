@@ -1,0 +1,446 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seguimiento Clínico - IPSTAUCLA</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/modules.css">
+    <style>
+        .page-header{background:linear-gradient(135deg,#1e3a5f,#2563eb);color:white;padding:28px 5%;display:flex;align-items:center;gap:16px}
+        .page-header i{font-size:2.2rem;opacity:.9}
+        .page-header h1{margin:0;font-size:1.8rem;font-weight:700}
+        .page-header p{margin:0;opacity:.8;font-size:.9rem}
+        .main-area{padding:24px 5%;display:grid;grid-template-columns:1fr 1fr;gap:24px}
+        @media(max-width:1000px){.main-area{grid-template-columns:1fr}}
+        .card{background:white;border-radius:14px;box-shadow:0 4px 12px rgba(0,0,0,.08);padding:24px}
+        .card h2{font-size:1rem;font-weight:700;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:10px;margin-bottom:18px;display:flex;align-items:center;gap:8px}
+        .card h2 i{color:#2563eb}
+        .stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:0 5% 18px}
+        .stat-box{background:white;border-radius:12px;padding:18px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.07)}
+        .stat-box .num{font-size:2rem;font-weight:800}
+        .stat-box .lbl{font-size:.78rem;color:#64748b;margin-top:4px}
+        .s-pendiente{color:#f59e0b}.s-proceso{color:#2563eb}.s-completado{color:#10b981}
+        /* Selector */
+        select.pac-sel{width:100%;padding:11px 14px;border:1.5px solid #e2e8f0;border-radius:8px;font-family:'Outfit',sans-serif;font-size:.95rem;outline:none;margin-bottom:16px;background:#f8fafc}
+        select.pac-sel:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+        /* Odontograma */
+        .odontogram-wrap{overflow-x:auto;user-select:none}
+        .odonto-row{display:flex;justify-content:center;gap:4px;margin:4px 0}
+        .odonto-row.separator{margin:10px 0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:.72rem;color:#94a3b8;font-weight:600}
+        .odonto-row.separator::before,.odonto-row.separator::after{content:'';flex:1;border-top:1px dashed #e2e8f0}
+        .tooth{width:38px;height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:8px;cursor:pointer;border:2px solid #e2e8f0;background:white;transition:all .2s;position:relative;gap:2px}
+        .tooth:hover{border-color:#2563eb;transform:scale(1.08);z-index:5}
+        .tooth.selected{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.25)}
+        .tooth.st-pendiente{background:#fef9c3;border-color:#f59e0b}
+        .tooth.st-proceso{background:#dbeafe;border-color:#2563eb}
+        .tooth.st-completado{background:#d1fae5;border-color:#10b981}
+        .tooth.st-mixed{background:linear-gradient(135deg,#fef9c3 50%,#d1fae5 50%);border-color:#8b5cf6}
+        .tooth-num{font-size:.62rem;font-weight:700;color:#475569}
+        .tooth-icon{font-size:.9rem}
+        /* Panel diente */
+        .tooth-panel{grid-column:span 2;background:white;border-radius:14px;box-shadow:0 4px 12px rgba(0,0,0,.08);padding:24px;display:none}
+        @media(max-width:1000px){.tooth-panel{grid-column:span 1}}
+        .tooth-panel h3{margin:0 0 16px;font-size:1.1rem;font-weight:700;color:#0f172a;display:flex;align-items:center;gap:8px}
+        .add-form{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;padding:16px;background:#f8fafc;border-radius:10px;margin-bottom:16px;border:1px dashed #e2e8f0}
+        .add-form label{font-size:.75rem;font-weight:700;color:#64748b;display:block;margin-bottom:4px;text-transform:uppercase}
+        .add-form select,.add-form input{width:100%;padding:9px 12px;border:1.5px solid #e2e8f0;border-radius:8px;font-family:'Outfit',sans-serif;font-size:.88rem;outline:none;background:white}
+        .add-form select:focus,.add-form input:focus{border-color:#2563eb}
+        .btn-add{padding:9px 18px;background:#2563eb;color:white;border:none;border-radius:8px;font-family:'Outfit',sans-serif;font-weight:600;cursor:pointer;white-space:nowrap;font-size:.9rem;height:fit-content}
+        .btn-add:hover{background:#1d4ed8}
+        /* Historia table */
+        table.hist{width:100%;border-collapse:collapse;font-size:.88rem}
+        table.hist th{padding:9px 12px;text-align:left;background:#f8fafc;font-size:.73rem;font-weight:700;color:#64748b;text-transform:uppercase;border-bottom:1px solid #e2e8f0}
+        table.hist td{padding:10px 12px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+        table.hist tr:last-child td{border-bottom:none}
+        table.hist tr:hover td{background:#f8fafc}
+        .badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.73rem;font-weight:700}
+        .badge-pendiente{background:#fef3c7;color:#92400e}
+        .badge-proceso{background:#dbeafe;color:#1e40af}
+        .badge-completado{background:#d1fae5;color:#065f46}
+        .act-btn{width:28px;height:28px;border:none;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:.78rem;transition:all .2s;margin:0 2px}
+        .act-btn.done{background:#d1fae5;color:#065f46}.act-btn.done:hover{background:#10b981;color:white}
+        .act-btn.del{background:#fee2e2;color:#991b1b}.act-btn.del:hover{background:#ef4444;color:white}
+        .empty{text-align:center;padding:30px;color:#94a3b8;font-size:.9rem}
+        /* Historia full */
+        .hist-card{margin:0 5% 28px;background:white;border-radius:14px;box-shadow:0 4px 12px rgba(0,0,0,.08);overflow:hidden}
+        .hist-card .toolbar{padding:16px 22px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between}
+        .hist-card .toolbar h2{margin:0;font-size:1rem;font-weight:700;display:flex;align-items:center;gap:8px}
+        .hist-card .toolbar h2 i{color:#2563eb}
+    </style>
+</head>
+<body>
+<nav class="navbar">
+        <h1 style="cursor:pointer" onclick="window.location.href='../../index.html'">
+            IPSTAUCLA <i class="fa-solid fa-tooth"></i> <span style="color:#ec4899">&#127866;</span>
+        </h1>
+        <ul>
+            <li><a href="../../index.html"><i class="fa-solid fa-house"></i> Inicio</a></li>
+            <li>
+                <button class="nav-group-btn">
+                    <i class="fa-solid fa-database"></i> Maestros
+                    <i class="fa-solid fa-chevron-down arrow"></i>
+                </button>
+                <div class="nav-dropdown">
+                    <a href="./pacientes.html"><i class="fa-solid fa-hospital-user"></i> Pacientes</a>
+                    <a href="./odontologos.html"><i class="fa-solid fa-user-doctor"></i> Odontologos</a>
+                    <a href="./horarios.html"><i class="fa-regular fa-calendar-days"></i> Horarios</a>
+                    <a href="./tratamientos.html"><i class="fa-solid fa-tooth"></i> Tratamientos</a>
+                </div>
+            </li>
+            <li>
+                <button class="nav-group-btn">
+                    <i class="fa-solid fa-stethoscope"></i> Operaciones
+                    <i class="fa-solid fa-chevron-down arrow"></i>
+                </button>
+                <div class="nav-dropdown">
+                    <a href="./citas.html"><i class="fa-regular fa-calendar-check"></i> Citas</a>
+                    <a href="./presupuestos.html"><i class="fa-solid fa-file-invoice-dollar"></i> Presupuestos</a>
+                    <a href="./historias.html"><i class="fa-solid fa-notes-medical"></i> Historias Medicas</a>
+                    <a href="./seguimiento.html"><i class="fa-solid fa-teeth-open"></i> Seguimiento Clinico</a>
+                </div>
+            </li>
+            <li>
+                <button class="nav-group-btn">
+                    <i class="fa-solid fa-gear"></i> Sistema
+                    <i class="fa-solid fa-chevron-down arrow"></i>
+                </button>
+                <div class="nav-dropdown">
+                    <a href="./roles.html"><i class="fa-solid fa-user-shield"></i> Roles y Usuarios</a>
+                    <a href="./reportes.html"><i class="fa-solid fa-chart-pie"></i> Reportes</a>
+                </div>
+            </li>
+        </ul>
+    </nav>
+
+<div class="page-header">
+    <i class="fa-solid fa-teeth-open"></i>
+    <div>
+        <h1>Seguimiento Clínico — Odontograma</h1>
+        <p>Visualice el estado dental de cada paciente: tratamientos realizados y pendientes por diente</p>
+    </div>
+</div>
+
+<!-- Selector de paciente -->
+<div style="padding:20px 5% 0">
+    <div class="card" style="padding:20px">
+        <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+            <i class="fa-solid fa-hospital-user" style="font-size:1.5rem;color:#2563eb"></i>
+            <div style="flex:1;min-width:240px">
+                <label style="font-size:.75rem;font-weight:700;color:#64748b;display:block;margin-bottom:5px;text-transform:uppercase">Seleccione Paciente</label>
+                <select id="sel-paciente" class="pac-sel" style="margin:0" onchange="cargarPaciente(this.value)">
+                    <option value="">— Seleccione un paciente para ver su odontograma —</option>
+                </select>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Stats -->
+<div class="stats-row" id="stats-row" style="display:none;margin-top:18px">
+    <div class="stat-box"><div class="num s-pendiente" id="cnt-pend">0</div><div class="lbl">⏳ Pendientes</div></div>
+    <div class="stat-box"><div class="num s-proceso" id="cnt-proc">0</div><div class="lbl">🔵 En Proceso</div></div>
+    <div class="stat-box"><div class="num s-completado" id="cnt-comp">0</div><div class="lbl">✅ Completados</div></div>
+</div>
+
+<!-- Odontograma + panel -->
+<div class="main-area" id="main-area" style="display:none">
+    <!-- Odontograma -->
+    <div class="card">
+        <h2><i class="fa-solid fa-teeth"></i> Odontograma (FDI)</h2>
+        <div style="font-size:.72rem;color:#64748b;margin-bottom:10px;display:flex;gap:16px;flex-wrap:wrap">
+            <span><span style="display:inline-block;width:12px;height:12px;background:#fef9c3;border:1.5px solid #f59e0b;border-radius:3px"></span> Pendiente</span>
+            <span><span style="display:inline-block;width:12px;height:12px;background:#dbeafe;border:1.5px solid #2563eb;border-radius:3px"></span> En Proceso</span>
+            <span><span style="display:inline-block;width:12px;height:12px;background:#d1fae5;border:1.5px solid #10b981;border-radius:3px"></span> Completado</span>
+            <span><span style="display:inline-block;width:12px;height:12px;background:white;border:1.5px solid #e2e8f0;border-radius:3px"></span> Sin intervención</span>
+        </div>
+        <div class="odontogram-wrap">
+            <p style="text-align:center;font-size:.7rem;color:#94a3b8;margin-bottom:4px">◄ SUPERIOR DERECHO &nbsp;&nbsp;&nbsp; SUPERIOR IZQUIERDO ►</p>
+            <!-- Cuadrante superior -->
+            <div class="odonto-row" id="row-upper"></div>
+            <div class="odonto-row separator">Línea Media — Maxilar Superior / Mandíbula Inferior</div>
+            <!-- Cuadrante inferior -->
+            <div class="odonto-row" id="row-lower"></div>
+            <p style="text-align:center;font-size:.7rem;color:#94a3b8;margin-top:4px">◄ INFERIOR DERECHO &nbsp;&nbsp;&nbsp; INFERIOR IZQUIERDO ►</p>
+        </div>
+    </div>
+
+    <!-- Panel del diente seleccionado -->
+    <div class="card" id="tooth-panel" style="display:none">
+        <h2 id="panel-title"><i class="fa-solid fa-circle-info"></i> Tratamientos del Diente</h2>
+
+        <!-- Formulario agregar -->
+        <div class="add-form">
+            <div>
+                <label>Tratamiento</label>
+                <select id="sel-tratamiento">
+                    <option value="">Seleccione...</option>
+                </select>
+            </div>
+            <div>
+                <label>Estado Inicial</label>
+                <select id="sel-estado">
+                    <option value="Pendiente">Pendiente</option>
+                    <option value="En Proceso">En Proceso</option>
+                    <option value="Completado">Completado</option>
+                </select>
+            </div>
+            <button class="btn-add" onclick="agregarTratamiento()"><i class="fa-solid fa-plus"></i> Añadir</button>
+        </div>
+        <div>
+            <label style="font-size:.75rem;font-weight:700;color:#64748b;text-transform:uppercase;display:block;margin-bottom:5px">Observación (opcional)</label>
+            <input type="text" id="obs-input" placeholder="Ej: Caries profunda, requiere endodoncia..." style="width:100%;padding:9px 12px;border:1.5px solid #e2e8f0;border-radius:8px;font-family:'Outfit',sans-serif;font-size:.88rem;outline:none;margin-bottom:12px">
+        </div>
+
+        <div id="tooth-treatments-wrap">
+            <p class="empty">Seleccione un diente en el odontograma</p>
+        </div>
+    </div>
+</div>
+
+<!-- Historial completo -->
+<div class="hist-card" id="hist-card" style="display:none">
+    <div class="toolbar">
+        <h2><i class="fa-solid fa-clock-rotate-left"></i> Historial Completo del Paciente</h2>
+        <span id="hist-count" style="font-size:.82rem;color:#64748b"></span>
+    </div>
+    <div style="overflow-x:auto">
+        <table class="hist">
+            <thead>
+                <tr>
+                    <th>Diente</th>
+                    <th>Tratamiento</th>
+                    <th>Estado</th>
+                    <th>Fecha Registro</th>
+                    <th>Fecha Completado</th>
+                    <th>Observación</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="hist-body"></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+const API_SEG  = '../../api/auth/seguimiento.php';
+const API_PAC  = '../../api/auth/pacientes.php';
+const API_TRAT = '../../api/auth/tratamientos.php';
+
+let pacienteActual = null;
+let dienteActual   = null;
+let todosRegistros = [];
+let tratamientos   = [];
+
+// Notación FDI completa
+const UPPER = [18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28];
+const LOWER = [48,47,46,45,44,43,42,41,31,32,33,34,35,36,37,38];
+
+function toothIcon(num) {
+    // Molares, premolares, caninos, incisivos
+    const n = num % 10;
+    if(n>=7) return '🦷';
+    if(n>=4) return '🦷';
+    if(n===3) return '🦷';
+    return '🦷';
+}
+
+function buildOdontogram() {
+    ['row-upper','row-lower'].forEach((rowId, i) => {
+        const row = document.getElementById(rowId);
+        row.innerHTML = '';
+        const teeth = i === 0 ? UPPER : LOWER;
+        teeth.forEach(num => {
+            const div = document.createElement('div');
+            div.className = 'tooth';
+            div.id = 'tooth-' + num;
+            div.title = 'Diente ' + num;
+            div.innerHTML = `<span class="tooth-num">${num}</span><span class="tooth-icon">🦷</span>`;
+            div.onclick = () => seleccionarDiente(num);
+            row.appendChild(div);
+        });
+    });
+}
+
+function aplicarColoresOdontograma(registros) {
+    // Limpiar clases
+    [...UPPER, ...LOWER].forEach(n => {
+        const el = document.getElementById('tooth-' + n);
+        if(el) el.className = 'tooth';
+    });
+
+    // Agrupar por diente
+    const mapa = {};
+    registros.forEach(r => {
+        if(!mapa[r.diente]) mapa[r.diente] = new Set();
+        mapa[r.diente].add(r.estado);
+    });
+
+    Object.entries(mapa).forEach(([diente, estados]) => {
+        const el = document.getElementById('tooth-' + diente);
+        if(!el) return;
+        const hasPend = estados.has('Pendiente');
+        const hasProc = estados.has('En Proceso');
+        const hasComp = estados.has('Completado');
+        if((hasPend && hasComp) || (hasPend && hasProc && hasComp)) el.classList.add('st-mixed');
+        else if(hasPend) el.classList.add('st-pendiente');
+        else if(hasProc) el.classList.add('st-proceso');
+        else if(hasComp) el.classList.add('st-completado');
+    });
+}
+
+async function cargarPaciente(idPac) {
+    if(!idPac) {
+        document.getElementById('main-area').style.display = 'none';
+        document.getElementById('stats-row').style.display = 'none';
+        document.getElementById('hist-card').style.display = 'none';
+        return;
+    }
+    pacienteActual = idPac;
+    const res = await fetch(`${API_SEG}?id_paciente=${idPac}`);
+    const json = await res.json();
+    todosRegistros = json.registros || [];
+    const resumen  = json.resumen  || {};
+
+    document.getElementById('cnt-pend').textContent = resumen['Pendiente']  || 0;
+    document.getElementById('cnt-proc').textContent = resumen['En Proceso'] || 0;
+    document.getElementById('cnt-comp').textContent = resumen['Completado'] || 0;
+
+    document.getElementById('stats-row').style.display = 'grid';
+    document.getElementById('main-area').style.display  = 'grid';
+    document.getElementById('hist-card').style.display  = 'block';
+
+    aplicarColoresOdontograma(todosRegistros);
+    renderHistorial(todosRegistros);
+
+    // Si había un diente seleccionado, refrescar su panel
+    if(dienteActual) seleccionarDiente(dienteActual);
+}
+
+function seleccionarDiente(num) {
+    // Quitar selección previa
+    document.querySelectorAll('.tooth.selected').forEach(t => t.classList.remove('selected'));
+    const el = document.getElementById('tooth-' + num);
+    if(el) el.classList.add('selected');
+    dienteActual = num;
+
+    document.getElementById('tooth-panel').style.display = 'block';
+    document.getElementById('panel-title').innerHTML =
+        `<i class="fa-solid fa-circle-dot" style="color:#2563eb"></i> Diente ${num} — Tratamientos Registrados`;
+
+    const suyos = todosRegistros.filter(r => r.diente == num);
+    renderToothTreatments(suyos);
+}
+
+function renderToothTreatments(lista) {
+    const wrap = document.getElementById('tooth-treatments-wrap');
+    if(!lista.length) {
+        wrap.innerHTML = '<p class="empty"><i class="fa-regular fa-circle" style="margin-right:6px"></i>Sin intervenciones registradas para este diente.</p>';
+        return;
+    }
+    wrap.innerHTML = `<table class="hist">
+        <thead><tr><th>Tratamiento</th><th>Estado</th><th>Fecha</th><th>Observación</th><th></th></tr></thead>
+        <tbody>${lista.map(r => `
+            <tr>
+                <td><strong>${r.tratamiento_codigo}</strong> — ${r.tratamiento_nombre}</td>
+                <td>${badgeEstado(r.estado)}</td>
+                <td>${r.fecha_registro || '—'}</td>
+                <td style="font-size:.82rem;color:#64748b;max-width:160px">${r.observacion || '—'}</td>
+                <td>
+                    ${r.estado !== 'Completado' ? `<button class="act-btn done" title="Marcar Completado" onclick="marcarCompletado(${r.idSeguimiento})"><i class="fa-solid fa-check"></i></button>` : ''}
+                    <button class="act-btn del" title="Eliminar" onclick="eliminar(${r.idSeguimiento})"><i class="fa-solid fa-trash"></i></button>
+                </td>
+            </tr>`).join('')}
+        </tbody></table>`;
+}
+
+function badgeEstado(e) {
+    const cls = e === 'Pendiente' ? 'badge-pendiente' : e === 'En Proceso' ? 'badge-proceso' : 'badge-completado';
+    return `<span class="badge ${cls}">${e}</span>`;
+}
+
+function renderHistorial(registros) {
+    const body = document.getElementById('hist-body');
+    const cnt  = document.getElementById('hist-count');
+    cnt.textContent = `${registros.length} intervención(es) registrada(s)`;
+    if(!registros.length) {
+        body.innerHTML = '<tr><td colspan="7" class="empty">Sin intervenciones registradas para este paciente.</td></tr>';
+        return;
+    }
+    body.innerHTML = registros.map(r => `
+        <tr>
+            <td><strong>${r.diente}</strong></td>
+            <td><strong>${r.tratamiento_codigo}</strong> — ${r.tratamiento_nombre} <small style="color:#64748b;display:block">$${parseFloat(r.tratamiento_precio||0).toFixed(2)}</small></td>
+            <td>${badgeEstado(r.estado)}</td>
+            <td>${r.fecha_registro || '—'}</td>
+            <td>${r.fecha_completado || '—'}</td>
+            <td style="font-size:.82rem;color:#64748b;max-width:180px">${r.observacion || '—'}</td>
+            <td>
+                ${r.estado !== 'Completado' ? `<button class="act-btn done" title="Marcar Completado" onclick="marcarCompletado(${r.idSeguimiento})"><i class="fa-solid fa-check"></i></button>` : ''}
+                <button class="act-btn del" title="Eliminar" onclick="eliminar(${r.idSeguimiento})"><i class="fa-solid fa-trash"></i></button>
+            </td>
+        </tr>`).join('');
+}
+
+async function agregarTratamiento() {
+    if(!pacienteActual) return alert('Seleccione un paciente.');
+    if(!dienteActual)   return alert('Seleccione un diente en el odontograma.');
+    const idTrat = document.getElementById('sel-tratamiento').value;
+    if(!idTrat) return alert('Seleccione un tratamiento.');
+    const estado = document.getElementById('sel-estado').value;
+    const obs    = document.getElementById('obs-input').value;
+
+    await fetch(API_SEG, {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({
+            id_paciente: pacienteActual,
+            id_tratamiento: idTrat,
+            diente: dienteActual,
+            estado, observacion: obs,
+            fecha_registro: new Date().toISOString().split('T')[0]
+        })
+    });
+    document.getElementById('obs-input').value = '';
+    cargarPaciente(pacienteActual);
+}
+
+async function marcarCompletado(id) {
+    const r = todosRegistros.find(x => x.idSeguimiento == id);
+    const obs = r ? r.observacion : '';
+    await fetch(`${API_SEG}?id=${id}`, {
+        method:'PUT',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ estado:'Completado', observacion: obs, fecha_completado: new Date().toISOString().split('T')[0] })
+    });
+    cargarPaciente(pacienteActual);
+}
+
+async function eliminar(id) {
+    if(!confirm('¿Eliminar este registro de intervención?')) return;
+    await fetch(`${API_SEG}?id=${id}`, {method:'DELETE'});
+    cargarPaciente(pacienteActual);
+}
+
+async function inicializar() {
+    buildOdontogram();
+    // Cargar pacientes
+    const resPac = await fetch(API_PAC);
+    const pacs = await resPac.json();
+    const sel = document.getElementById('sel-paciente');
+    sel.innerHTML = '<option value="">— Seleccione un paciente —</option>' +
+        pacs.map(p => `<option value="${p.id_paciente||p.idPaciente}">${p.cedula} — ${p.nombre} ${p.apellido}</option>`).join('');
+
+    // Cargar tratamientos
+    const resTrat = await fetch(API_TRAT);
+    tratamientos = await resTrat.json();
+    const selTrat = document.getElementById('sel-tratamiento');
+    selTrat.innerHTML = '<option value="">Seleccione...</option>' +
+        tratamientos.map(t => `<option value="${t.id_tratamiento||t.idTratamiento}">${t.codigo} — ${t.nombre} ($${parseFloat(t.precio).toFixed(2)})</option>`).join('');
+}
+
+inicializar();
+</script>
+</body>
+</html>

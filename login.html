@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acceso al Sistema - IPSTAUCLA</title>
+    <meta name="description" content="Sistema de Gestión Odontológica IPSTAUCLA - Acceso de Usuarios Autorizados">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0284c7;
+            --primary-dark: #0369a1;
+            --accent: #ec4899;
+            --white: #ffffff;
+            --light: #f0f9ff;
+            --dark: #0f172a;
+            --secondary: #64748b;
+            --danger: #ef4444;
+            --radius: 16px;
+            --transition: all 0.3s ease;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #0369a1 50%, #0284c7 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Círculos decorativos de fondo */
+        body::before {
+            content: '';
+            position: absolute;
+            width: 600px; height: 600px;
+            background: radial-gradient(circle, rgba(236,72,153,0.15) 0%, transparent 70%);
+            top: -200px; right: -200px;
+            border-radius: 50%;
+        }
+        body::after {
+            content: '';
+            position: absolute;
+            width: 400px; height: 400px;
+            background: radial-gradient(circle, rgba(56,189,248,0.15) 0%, transparent 70%);
+            bottom: -100px; left: -100px;
+            border-radius: 50%;
+        }
+
+        .login-wrapper {
+            display: flex;
+            width: 100%;
+            max-width: 900px;
+            background: rgba(255,255,255,0.04);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 40px 80px rgba(0,0,0,0.4);
+            z-index: 1;
+        }
+
+        /* Panel izquierdo de marca */
+        .brand-panel {
+            flex: 1;
+            background: linear-gradient(160deg, rgba(2,132,199,0.4) 0%, rgba(236,72,153,0.3) 100%);
+            padding: 60px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-start;
+            border-right: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .brand-panel .logo-circle {
+            width: 80px; height: 80px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2rem; color: white;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 20px rgba(2,132,199,0.4);
+        }
+
+        .brand-panel h1 { 
+            font-size: 2.4rem; font-weight: 800; 
+            color: white; margin-bottom: 8px; 
+            line-height: 1.1;
+        }
+        .brand-panel h1 span { color: #ec4899; }
+
+        .brand-panel p { 
+            color: rgba(255,255,255,0.6); 
+            font-size: 1rem; line-height: 1.6;
+            margin-top: 12px; max-width: 260px;
+        }
+
+        .feature-list { margin-top: 40px; list-style: none; }
+        .feature-list li {
+            color: rgba(255,255,255,0.75);
+            display: flex; align-items: center; gap: 12px;
+            padding: 8px 0; font-size: 0.9rem;
+        }
+        .feature-list li i { color: #38bdf8; font-size: 1rem; }
+
+        /* Panel derecho del formulario */
+        .form-panel {
+            flex: 1;
+            padding: 60px 50px;
+            background: rgba(255,255,255,0.97);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .form-panel h2 {
+            font-size: 1.8rem; font-weight: 700;
+            color: var(--dark); margin-bottom: 6px;
+        }
+        .form-panel .subtitle { 
+            color: var(--secondary); font-size: 0.95rem; 
+            margin-bottom: 36px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 0.85rem; font-weight: 600;
+            color: var(--dark); margin-bottom: 8px;
+            text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        .input-icon-wrap {
+            position: relative;
+        }
+        .input-icon-wrap i {
+            position: absolute; left: 14px; top: 50%;
+            transform: translateY(-50%);
+            color: var(--secondary); font-size: 1rem;
+        }
+        .form-panel input {
+            width: 100%;
+            padding: 13px 14px 13px 42px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 10px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1rem;
+            color: var(--dark);
+            background: #f8fafc;
+            transition: var(--transition);
+            outline: none;
+        }
+        .form-panel input:focus {
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 0 0 3px rgba(2,132,199,0.12);
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1rem; font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            margin-top: 8px;
+            letter-spacing: 0.3px;
+        }
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(2,132,199,0.4);
+        }
+        .btn-login:active { transform: translateY(0); }
+
+        .error-box {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-left: 4px solid var(--danger);
+            color: #991b1b;
+            padding: 12px 16px;
+            border-radius: 8px;
+            display: none;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+            margin-top: 16px;
+        }
+
+        .form-footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+            text-align: center;
+            color: var(--secondary);
+            font-size: 0.8rem;
+        }
+        .form-footer strong { color: var(--primary); }
+
+        @media (max-width: 700px) {
+            .brand-panel { display: none; }
+            .form-panel { padding: 40px 30px; }
+            .login-wrapper { max-width: 400px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-wrapper">
+        <!-- Panel de Marca -->
+        <div class="brand-panel">
+            <div class="logo-circle"><i class="fa-solid fa-tooth"></i></div>
+            <h1>IPSTAUCLA<br><span>🌺</span> Dental</h1>
+            <p>Sistema integral de gestión para consultorios odontológicos profesionales.</p>
+            <ul class="feature-list">
+                <li><i class="fa-solid fa-check-circle"></i> Gestión de Pacientes y Citas</li>
+                <li><i class="fa-solid fa-check-circle"></i> Presupuestos e Historias Clínicas</li>
+                <li><i class="fa-solid fa-check-circle"></i> Reportes Operacionales y Gerenciales</li>
+                <li><i class="fa-solid fa-check-circle"></i> Catálogo de Tratamientos</li>
+            </ul>
+        </div>
+
+        <!-- Panel del Formulario -->
+        <div class="form-panel">
+            <h2>Bienvenido de vuelta</h2>
+            <p class="subtitle">Ingrese sus credenciales para acceder al sistema.</p>
+
+            <form id="login-form" novalidate>
+                <div class="form-group">
+                    <label for="user">Usuario</label>
+                    <div class="input-icon-wrap">
+                        <i class="fa-solid fa-user"></i>
+                        <input type="text" id="user" placeholder="Nombre de usuario" required autocomplete="username">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="pass">Contraseña</label>
+                    <div class="input-icon-wrap">
+                        <i class="fa-solid fa-lock"></i>
+                        <input type="password" id="pass" placeholder="Contraseña de acceso" required autocomplete="current-password">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-login" id="btn-ingresar">
+                    <i class="fa-solid fa-right-to-bracket"></i> Ingresar al Sistema
+                </button>
+
+                <div class="error-box" id="error-msg">
+                    <i class="fa-solid fa-circle-xmark"></i>
+                    <span id="error-text">Credenciales incorrectas. Verifique e intente de nuevo.</span>
+                </div>
+            </form>
+
+            <div class="form-footer">
+                Sistema v2.0 — <strong>IPSTAUCLA</strong> &copy; 2025
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btn-ingresar');
+            const errorBox = document.getElementById('error-msg');
+            const errorText = document.getElementById('error-text');
+            
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Verificando...';
+            btn.disabled = true;
+            errorBox.style.display = 'none';
+
+            const nombre_usuario = document.getElementById('user').value.trim();
+            const contrasena = document.getElementById('pass').value;
+
+            try {
+                const res = await fetch('./api/auth/login.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ nombre_usuario, contrasena })
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    btn.innerHTML = '<i class="fa-solid fa-check"></i> ¡Acceso Concedido!';
+                    btn.style.background = 'linear-gradient(135deg, #10b981, #059669)';
+                    setTimeout(() => { window.location.href = './index.html'; }, 600);
+                } else {
+                    errorText.textContent = data.message || 'Credenciales incorrectas. Verifique e intente de nuevo.';
+                    errorBox.style.display = 'flex';
+                    btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Ingresar al Sistema';
+                    btn.disabled = false;
+                }
+            } catch (err) {
+                errorText.textContent = 'Error de conexión con el servidor. Intente más tarde.';
+                errorBox.style.display = 'flex';
+                btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Ingresar al Sistema';
+                btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
